@@ -1,0 +1,84 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/ui/tutorial.gd" id="1_tutorial"]
+
+[sub_resource type="LabelSettings" id="Text_header"]
+font_size = 17
+font_color = Color(1, 0.84, 0.45, 1)
+outline_size = 4
+outline_color = Color(0.04, 0.06, 0.14, 1)
+
+[sub_resource type="LabelSettings" id="Text_step"]
+font_size = 22
+outline_size = 6
+outline_color = Color(0.04, 0.06, 0.14, 1)
+
+[sub_resource type="StyleBoxFlat" id="Bar_background"]
+bg_color = Color(1, 1, 1, 0.12)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+
+[sub_resource type="StyleBoxFlat" id="Bar_fill"]
+bg_color = Color(1, 0.8, 0.35, 1)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+
+[node name="Tutorial" type="CanvasLayer"]
+script = ExtResource("1_tutorial")
+
+[node name="Card" type="PanelContainer" parent="."]
+custom_minimum_size = Vector2(430, 0)
+offset_left = 24.0
+offset_top = 292.0
+offset_right = 454.0
+offset_bottom = 392.0
+mouse_filter = 2
+theme_type_variation = &"HintPanel"
+
+[node name="Content" type="VBoxContainer" parent="Card"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 8
+
+[node name="Header" type="Label" parent="Card/Content"]
+theme_type_variation = &"HeaderLabel"
+unique_name_in_owner = true
+layout_mode = 2
+text = "TUTORIAL_HEADER"
+label_settings = SubResource("Text_header")
+
+[node name="Row" type="HBoxContainer" parent="Card/Content"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 16
+
+[node name="Icons" type="HBoxContainer" parent="Card/Content/Row"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+
+[node name="Text" type="Label" parent="Card/Content/Row"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(200, 0)
+layout_mode = 2
+size_flags_horizontal = 3
+text = "TUTORIAL_MOVE"
+label_settings = SubResource("Text_step")
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="Bar" type="ProgressBar" parent="Card/Content"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 6)
+layout_mode = 2
+mouse_filter = 2
+theme_override_styles/background = SubResource("Bar_background")
+theme_override_styles/fill = SubResource("Bar_fill")
+max_value = 1.0
+step = 0.001
+show_percentage = false

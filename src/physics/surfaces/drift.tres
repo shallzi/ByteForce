@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="SurfaceProfile" format=3]
+
+[ext_resource type="Script" path="res://src/physics/surface_profile.gd" id="1_profile"]
+[ext_resource type="Material" path="res://src/visual/materials/snow_drift.tres" id="2_material"]
+
+[resource]
+script = ExtResource("1_profile")
+display_name = "SURFACE_DRIFT"
+grip = 0.7
+friction = 30.0
+speed_multiplier = 0.55
+color = Color(0.9, 0.93, 1, 1)
+visual_height = 0.35
+material = ExtResource("2_material")
+mound_height = 0.5

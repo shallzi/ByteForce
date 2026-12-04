@@ -1,0 +1,12 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://src/visual/shaders/snow_ground.gdshader" id="1_shader"]
+[ext_resource type="Texture2D" path="res://assets/textures/paint_noise.png" id="2_noise"]
+
+[resource]
+shader = ExtResource("1_shader")
+shader_parameter/paint_noise = ExtResource("2_noise")
+shader_parameter/snow_shade = Color(0.76, 0.82, 0.96, 1)
+shader_parameter/snow_light = Color(0.96, 0.98, 1, 1)
+shader_parameter/sparkle_strength = 1.3
+shader_parameter/mound_edge = 1.2

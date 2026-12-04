@@ -1,0 +1,201 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/ui/results_screen.gd" id="1_results"]
+
+[sub_resource type="LabelSettings" id="Text_title"]
+font_size = 54
+outline_size = 14
+outline_color = Color(0.04, 0.06, 0.14, 1)
+
+[sub_resource type="LabelSettings" id="Text_body"]
+font_size = 22
+font_color = Color(0.86, 0.9, 1, 1)
+outline_size = 6
+outline_color = Color(0.04, 0.06, 0.14, 1)
+
+[sub_resource type="LabelSettings" id="Text_value"]
+font_size = 26
+outline_size = 6
+outline_color = Color(0.04, 0.06, 0.14, 1)
+
+[sub_resource type="LabelSettings" id="Text_rank"]
+font_size = 96
+outline_size = 16
+outline_color = Color(0.04, 0.06, 0.14, 1)
+
+[sub_resource type="LabelSettings" id="Text_record"]
+font_size = 26
+font_color = Color(1, 0.86, 0.45, 1)
+outline_size = 8
+outline_color = Color(0.36, 0.05, 0.1, 1)
+
+[node name="ResultsScreen" type="CanvasLayer"]
+process_mode = 3
+layer = 10
+script = ExtResource("1_results")
+
+[node name="Delay" type="Timer" parent="."]
+one_shot = true
+
+[node name="Root" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Dim" type="ColorRect" parent="Root"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.02, 0.03, 0.1, 0.72)
+
+[node name="Panel" type="PanelContainer" parent="Root"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -310.0
+offset_top = -260.0
+offset_right = 310.0
+offset_bottom = 260.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Content" type="VBoxContainer" parent="Root/Panel"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Title" type="Label" parent="Root/Panel/Content"]
+theme_type_variation = &"TitleLabel"
+unique_name_in_owner = true
+layout_mode = 2
+text = "RESULTS_VICTORY"
+label_settings = SubResource("Text_title")
+horizontal_alignment = 1
+
+[node name="Subtitle" type="Label" parent="Root/Panel/Content"]
+theme_type_variation = &"StoryLabel"
+unique_name_in_owner = true
+custom_minimum_size = Vector2(540, 0)
+layout_mode = 2
+text = "RESULTS_VICTORY_TEXT"
+label_settings = SubResource("Text_body")
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="RankRow" type="HBoxContainer" parent="Root/Panel/Content"]
+layout_mode = 2
+theme_override_constants/separation = 18
+alignment = 1
+
+[node name="RankLetter" type="Label" parent="Root/Panel/Content/RankRow"]
+theme_type_variation = &"BadgeLabel"
+unique_name_in_owner = true
+layout_mode = 2
+text = "S"
+label_settings = SubResource("Text_rank")
+
+[node name="RankInfo" type="VBoxContainer" parent="Root/Panel/Content/RankRow"]
+layout_mode = 2
+alignment = 1
+
+[node name="Caption" type="Label" parent="Root/Panel/Content/RankRow/RankInfo"]
+layout_mode = 2
+text = "RESULTS_STYLE"
+label_settings = SubResource("Text_body")
+
+[node name="RankName" type="Label" parent="Root/Panel/Content/RankRow/RankInfo"]
+theme_type_variation = &"BadgeLabel"
+unique_name_in_owner = true
+layout_mode = 2
+text = "STYLE_RANK_S"
+label_settings = SubResource("Text_value")
+
+[node name="Stats" type="GridContainer" parent="Root/Panel/Content"]
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_constants/h_separation = 48
+theme_override_constants/v_separation = 6
+columns = 2
+
+[node name="ScoreCaption" type="Label" parent="Root/Panel/Content/Stats"]
+layout_mode = 2
+text = "RESULTS_SCORE"
+label_settings = SubResource("Text_body")
+
+[node name="Score" type="Label" parent="Root/Panel/Content/Stats"]
+theme_type_variation = &"HeaderLabel"
+unique_name_in_owner = true
+layout_mode = 2
+text = "0"
+label_settings = SubResource("Text_value")
+horizontal_alignment = 2
+
+[node name="BestCaption" type="Label" parent="Root/Panel/Content/Stats"]
+layout_mode = 2
+text = "RESULTS_BEST"
+label_settings = SubResource("Text_body")
+
+[node name="Best" type="Label" parent="Root/Panel/Content/Stats"]
+theme_type_variation = &"HeaderLabel"
+unique_name_in_owner = true
+layout_mode = 2
+text = "0"
+label_settings = SubResource("Text_value")
+horizontal_alignment = 2
+
+[node name="KillsCaption" type="Label" parent="Root/Panel/Content/Stats"]
+layout_mode = 2
+text = "RESULTS_KILLS"
+label_settings = SubResource("Text_body")
+
+[node name="Kills" type="Label" parent="Root/Panel/Content/Stats"]
+theme_type_variation = &"HeaderLabel"
+unique_name_in_owner = true
+layout_mode = 2
+text = "0"
+label_settings = SubResource("Text_value")
+horizontal_alignment = 2
+
+[node name="TimeCaption" type="Label" parent="Root/Panel/Content/Stats"]
+layout_mode = 2
+text = "RESULTS_TIME"
+label_settings = SubResource("Text_body")
+
+[node name="Time" type="Label" parent="Root/Panel/Content/Stats"]
+theme_type_variation = &"HeaderLabel"
+unique_name_in_owner = true
+layout_mode = 2
+text = "0:00"
+label_settings = SubResource("Text_value")
+horizontal_alignment = 2
+
+[node name="NewRecord" type="Label" parent="Root/Panel/Content"]
+theme_type_variation = &"BadgeLabel"
+unique_name_in_owner = true
+layout_mode = 2
+text = "RESULTS_NEW_RECORD"
+label_settings = SubResource("Text_record")
+horizontal_alignment = 1
+
+[node name="Buttons" type="HBoxContainer" parent="Root/Panel/Content"]
+layout_mode = 2
+theme_override_constants/separation = 16
+alignment = 1
+
+[node name="Retry" type="Button" parent="Root/Panel/Content/Buttons"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "RESULTS_RETRY"
+
+[node name="Menu" type="Button" parent="Root/Panel/Content/Buttons"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "MENU_TO_TITLE"

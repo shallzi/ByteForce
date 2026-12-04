@@ -1,0 +1,160 @@
+[gd_resource type="Theme" format=3]
+
+[ext_resource type="FontVariation" path="res://src/ui/fonts/body.tres" id="font_body"]
+[ext_resource type="FontVariation" path="res://src/ui/fonts/strong.tres" id="font_strong"]
+[ext_resource type="FontVariation" path="res://src/ui/fonts/story.tres" id="font_story"]
+[ext_resource type="FontVariation" path="res://src/ui/fonts/button.tres" id="font_button"]
+[ext_resource type="FontVariation" path="res://src/ui/fonts/badge.tres" id="font_badge"]
+[ext_resource type="FontVariation" path="res://src/ui/fonts/title.tres" id="font_title"]
+[ext_resource type="FontVariation" path="res://src/ui/fonts/banner.tres" id="font_banner"]
+
+[sub_resource type="StyleBoxFlat" id="Button_normal"]
+content_margin_left = 28.0
+content_margin_top = 8.0
+content_margin_right = 28.0
+content_margin_bottom = 10.0
+bg_color = Color(0.11, 0.17, 0.33, 0.92)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 4
+border_color = Color(0.55, 0.72, 1, 0.55)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
+
+[sub_resource type="StyleBoxFlat" id="Button_hover"]
+content_margin_left = 28.0
+content_margin_top = 8.0
+content_margin_right = 28.0
+content_margin_bottom = 10.0
+bg_color = Color(0.18, 0.28, 0.52, 0.96)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 4
+border_color = Color(1, 0.84, 0.45, 1)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
+
+[sub_resource type="StyleBoxFlat" id="Button_pressed"]
+content_margin_left = 28.0
+content_margin_top = 10.0
+content_margin_right = 28.0
+content_margin_bottom = 8.0
+bg_color = Color(0.66, 0.12, 0.18, 1)
+border_width_left = 2
+border_width_top = 4
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(1, 0.84, 0.45, 1)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
+
+[sub_resource type="StyleBoxFlat" id="Button_focus"]
+draw_center = false
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(1, 0.88, 0.55, 1)
+corner_radius_top_left = 14
+corner_radius_top_right = 14
+corner_radius_bottom_right = 14
+corner_radius_bottom_left = 14
+expand_margin_left = 4.0
+expand_margin_top = 4.0
+expand_margin_right = 4.0
+expand_margin_bottom = 4.0
+
+[sub_resource type="StyleBoxFlat" id="Panel"]
+content_margin_left = 40.0
+content_margin_top = 28.0
+content_margin_right = 40.0
+content_margin_bottom = 32.0
+bg_color = Color(0.06, 0.09, 0.2, 0.95)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.95, 0.76, 0.32, 0.85)
+corner_radius_top_left = 18
+corner_radius_top_right = 18
+corner_radius_bottom_right = 18
+corner_radius_bottom_left = 18
+shadow_color = Color(0, 0, 0, 0.35)
+shadow_size = 12
+
+[sub_resource type="StyleBoxFlat" id="KeyCap"]
+content_margin_left = 8.0
+content_margin_top = 2.0
+content_margin_right = 8.0
+content_margin_bottom = 5.0
+bg_color = Color(0.94, 0.96, 1, 1)
+border_width_bottom = 4
+border_color = Color(0.55, 0.62, 0.8, 1)
+corner_radius_top_left = 7
+corner_radius_top_right = 7
+corner_radius_bottom_right = 7
+corner_radius_bottom_left = 7
+
+[sub_resource type="StyleBoxFlat" id="HintPanel"]
+content_margin_left = 18.0
+content_margin_top = 12.0
+content_margin_right = 18.0
+content_margin_bottom = 14.0
+bg_color = Color(0.06, 0.09, 0.2, 0.84)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.95, 0.76, 0.32, 0.6)
+corner_radius_top_left = 14
+corner_radius_top_right = 14
+corner_radius_bottom_right = 14
+corner_radius_bottom_left = 14
+
+[resource]
+default_font = ExtResource("font_body")
+default_font_size = 22
+Button/colors/font_color = Color(0.92, 0.95, 1, 1)
+Button/colors/font_focus_color = Color(1, 0.92, 0.62, 1)
+Button/colors/font_hover_color = Color(1, 0.92, 0.62, 1)
+Button/colors/font_hover_pressed_color = Color(1, 1, 1, 1)
+Button/colors/font_outline_color = Color(0.04, 0.06, 0.14, 1)
+Button/colors/font_pressed_color = Color(1, 1, 1, 1)
+Button/constants/outline_size = 6
+Button/font_sizes/font_size = 28
+Button/fonts/font = ExtResource("font_button")
+Button/styles/focus = SubResource("Button_focus")
+Button/styles/hover = SubResource("Button_hover")
+Button/styles/hover_pressed = SubResource("Button_pressed")
+Button/styles/normal = SubResource("Button_normal")
+Button/styles/pressed = SubResource("Button_pressed")
+Label/colors/font_outline_color = Color(0.04, 0.06, 0.14, 1)
+Label/constants/outline_size = 6
+PanelContainer/styles/panel = SubResource("Panel")
+HintPanel/base_type = &"PanelContainer"
+HintPanel/styles/panel = SubResource("HintPanel")
+KeyCap/base_type = &"Label"
+KeyCap/colors/font_color = Color(0.1, 0.13, 0.26, 1)
+KeyCap/constants/outline_size = 0
+KeyCap/font_sizes/font_size = 18
+KeyCap/fonts/font = ExtResource("font_strong")
+KeyCap/styles/normal = SubResource("KeyCap")
+HeaderLabel/base_type = &"Label"
+HeaderLabel/fonts/font = ExtResource("font_button")
+TitleLabel/base_type = &"Label"
+TitleLabel/fonts/font = ExtResource("font_title")
+BannerLabel/base_type = &"Label"
+BannerLabel/fonts/font = ExtResource("font_banner")
+BadgeLabel/base_type = &"Label"
+BadgeLabel/fonts/font = ExtResource("font_badge")
+StoryLabel/base_type = &"Label"
+StoryLabel/fonts/font = ExtResource("font_story")
+Label3D/fonts/font = ExtResource("font_badge")

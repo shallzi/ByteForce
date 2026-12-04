@@ -1,0 +1,12 @@
+[gd_resource type="SphereMesh" format=3]
+
+[sub_resource type="StandardMaterial3D" id="Mat_flake"]
+shading_mode = 0
+albedo_color = Color(1, 1, 1, 1)
+
+[resource]
+material = SubResource("Mat_flake")
+radius = 0.06
+height = 0.12
+radial_segments = 6
+rings = 3

@@ -1,0 +1,76 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/ui/pause_menu.gd" id="1_pause"]
+
+[sub_resource type="LabelSettings" id="Text_title"]
+font_size = 48
+font_color = Color(0.85, 0.9, 1, 1)
+outline_size = 12
+outline_color = Color(0.04, 0.06, 0.14, 1)
+
+[node name="PauseMenu" type="CanvasLayer"]
+process_mode = 3
+layer = 9
+script = ExtResource("1_pause")
+
+[node name="Dim" type="ColorRect" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.02, 0.03, 0.1, 0.6)
+
+[node name="Panel" type="PanelContainer" parent="."]
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -440.0
+offset_top = -220.0
+offset_right = 440.0
+offset_bottom = 220.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Columns" type="HBoxContainer" parent="Panel"]
+layout_mode = 2
+theme_override_constants/separation = 36
+
+[node name="Content" type="VBoxContainer" parent="Panel/Columns"]
+custom_minimum_size = Vector2(280, 0)
+layout_mode = 2
+theme_override_constants/separation = 14
+alignment = 1
+
+[node name="Title" type="Label" parent="Panel/Columns/Content"]
+theme_type_variation = &"TitleLabel"
+layout_mode = 2
+text = "PAUSE_TITLE"
+label_settings = SubResource("Text_title")
+horizontal_alignment = 1
+
+[node name="Continue" type="Button" parent="Panel/Columns/Content"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "MENU_CONTINUE"
+
+[node name="Restart" type="Button" parent="Panel/Columns/Content"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "MENU_RESTART"
+
+[node name="Menu" type="Button" parent="Panel/Columns/Content"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "MENU_TO_TITLE"
+
+[node name="Separator" type="VSeparator" parent="Panel/Columns"]
+layout_mode = 2
+
+[node name="Controls" type="VBoxContainer" parent="Panel/Columns"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 10
+alignment = 1

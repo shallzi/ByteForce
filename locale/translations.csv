@@ -1,0 +1,68 @@
+keys,en,ru,kk
+GAME_TITLE,Nutcracker: Ice Waltz,Щелкунчик: Ледяной вальс,Щелкунчик: Мұзды вальс
+HUD_SCORE,Score:,Очки:,Ұпай:
+HUD_GOAL,Break the mouse army and reach the Mouse King!,Разбей мышиное войско и доберись до Мышиного Короля!,"Тышқан әскерін жеңіп, Тышқан Патшасына жет!"
+PROMPT_MOUNT,E — jump on and ride!,E — запрыгнуть и прокатиться!,E — секіріп мін!
+SURFACE_SNOW,Snow,Снег,Қар
+SURFACE_ICE,Ice,Лёд,Мұз
+SURFACE_DRIFT,Snowdrift,Сугроб,Қар үйіндісі
+STYLE_RANK_D,Drafty,Дубак,Суық
+STYLE_RANK_C,Crisp,Чётко,Жақсы
+STYLE_RANK_B,Blizzard,Буран,Боран
+STYLE_RANK_A,Avalanche,Лавина,Көшкін
+STYLE_RANK_S,Keremet!,Керемет!,Керемет!
+STYLE_RANK_SS,Steppe Storm,Степной шторм,Дала дауылы
+STYLE_RANK_SSS,Karaganda Style!,Карагандинский стиль!,Қарағанды стилі!
+TITLE_TAGLINE,"Christmas Eve. The Mouse King has seized the palace, and only the Nutcracker can stop him.","Сочельник. Мышиный Король захватил дворец, и остановить его может только Щелкунчик.","Рождество қарсаңы. Тышқан Патшасы сарайды басып алды, оны тек Щелкунчик тоқтата алады."
+MENU_PLAY,Play,Играть,Ойнау
+MENU_QUIT,Quit,Выход,Шығу
+MENU_CONTINUE,Continue,Продолжить,Жалғастыру
+MENU_RESTART,Restart,Заново,Қайтадан
+MENU_TO_TITLE,Menu,В меню,Мәзірге
+MENU_BEST,Best: %d · style %s,Рекорд: %d · стиль %s,Рекорд: %d · стиль %s
+MENU_NO_RECORD,No record yet. Set the first one!,Рекорда пока нет. Поставь первый!,Әзірге рекорд жоқ. Алғашқысын қой!
+PAUSE_TITLE,Pause,Пауза,Үзіліс
+HUD_WAVE,Wave %d/%d,Волна %d/%d,Толқын %d/%d
+HUD_GET_READY,Get ready!,Приготовься!,Дайындал!
+HUD_GOAL_NEXT,The gate is open. Onward!,Ворота открыты. Вперёд!,Қақпа ашық. Алға!
+ZONE_COURTYARD,Snowy Courtyard,Заснеженный двор,Қарлы аула
+ZONE_TREE_HALL,Christmas Tree Hall,Зал с ёлкой,Шыршалы зал
+ZONE_THRONE,Throne Room,Тронный зал,Тақ залы
+ZONE_CLEARED,The way is open!,Путь открыт!,Жол ашық!
+BOSS_NAME,The Mouse King,Мышиный Король,Тышқан Патшасы
+RESULTS_VICTORY,Victory!,Победа!,Жеңіс!
+RESULTS_VICTORY_TEXT,The Mouse King is defeated. Merry Christmas!,Мышиный Король повержен. С Рождеством!,Тышқан Патшасы жеңілді. Рождество құтты болсын!
+RESULTS_DEFEAT,Defeat,Поражение,Жеңіліс
+RESULTS_DEFEAT_TEXT,The Mouse King wins this time…,В этот раз победил Мышиный Король…,Бұл жолы Тышқан Патшасы жеңді…
+RESULTS_STYLE,Best style,Лучший стиль,Ең үздік стиль
+RESULTS_SCORE,Score,Очки,Ұпай
+RESULTS_BEST,Best,Рекорд,Рекорд
+RESULTS_KILLS,Mice defeated,Мышей повержено,Жеңілген тышқандар
+RESULTS_TIME,Time,Время,Уақыт
+RESULTS_NEW_RECORD,New record!,Новый рекорд!,Жаңа рекорд!
+RESULTS_RETRY,Again (R),Ещё раз (R),Тағы да (R)
+TUTORIAL_HEADER,Tutorial · %d/%d,Обучение · %d/%d,Үйрену · %d/%d
+TUTORIAL_MOVE,Run. On ice you slide!,Беги. На льду заносит!,Жүгір. Мұзда тайғанайсың!
+TUTORIAL_SABER,Saber: three swings in a row make a combo,Сабля: три удара подряд — комбо,Қылыш: қатарынан үш соққы — комбо
+TUTORIAL_SNOWBALL,Snowball: hit them from afar,Снежок: бей издалека,Қар кесегі: алыстан ат
+TUTORIAL_DASH,Dash: dodge right through an attack,Рывок: уклонись прямо сквозь удар,Серпін: соққының ішінен жалтар
+TUTORIAL_MOUNT,A knocked-down mouse is a sled. Jump on!,Сбитая мышь — это санки. Запрыгивай!,Құлаған тышқан — шана. Мін!
+TUTORIAL_DONE,Well done! Mix your moves: style multiplies your score.,Отлично! Чередуй приёмы: стиль умножает очки.,Керемет! Тәсілдерді алмастыр: стиль ұпайды көбейтеді.
+CONTROL_MOVE,Run,Бег,Жүгіру
+CONTROL_SABER,Saber,Сабля,Қылыш
+CONTROL_SNOWBALL,Snowball,Снежок,Қар кесегі
+CONTROL_DASH,Dash,Рывок,Серпін
+CONTROL_MOUNT,Ride a fallen mouse,Оседлать упавшую мышь,Құлаған тышқанға міну
+CONTROL_DISMOUNT_SLASH,While riding: jump off with a slash,В езде: спрыгнуть с ударом,Міну кезінде: соққымен секіру
+CONTROL_LANGUAGE,Language,Язык,Тіл
+ZONE_TREE_HALL_GOAL,Knock mice onto the ice: they slide and bowl each other over!,Сбивай мышей на лёд: они катятся и сбивают друг друга!,"Тышқандарды мұзға қақ: олар сырғып, бір-бірін құлатады!"
+ZONE_THRONE_GOAL,Lure the King onto the ice: he slips there!,Заманивай Короля на лёд: там он поскальзывается!,Патшаны мұзға алдап әкел: ол онда тайғанайды!
+TUTORIAL_WALTZ,"Strike on the waltz beat — watch the ring at your feet. Three in a row: Grand Waltz!","Бей в такт вальса — следи за кольцом под ногами. Три в такт — Большой вальс!","Вальс ырғағымен соқ — аяқ астындағы шеңберді бақыла. Қатарынан үшеуі — Ұлы вальс!"
+TUTORIAL_FIGURE,"Skate a loop around the mice — they freeze solid!","Обведи мышей петлёй на коньках — они замёрзнут!","Тышқандарды коньки ізімен айналдыра сыз — олар қатып қалады!"
+CONTROL_WALTZ,"Three actions on the beat: Grand Waltz","Три действия в такт: Большой вальс","Ырғақпен үш әрекет: Ұлы вальс"
+CONTROL_FIGURE,"Skate a loop: freeze the mice inside","Петля на коньках: заморозить мышей внутри","Коньки ілмегі: ішіндегі тышқандарды қатыру"
+CALLOUT_GRAND_WALTZ,Grand Waltz!,Большой вальс!,Ұлы вальс!
+CALLOUT_FIGURE,Ice Loop!,Ледяная петля!,Мұз ілмегі!
+CALLOUT_SHATTER,Smashed!,Вдребезги!,Күл-талқан!
+CALLOUT_TRAIN,All aboard!,Поезд идёт!,Пойыз келеді!
+PICKUP_HEAL,+1 health,+1 здоровье,+1 денсаулық

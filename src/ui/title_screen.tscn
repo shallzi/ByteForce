@@ -1,0 +1,194 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/ui/title_screen.gd" id="1_title"]
+[ext_resource type="Texture2D" path="res://icon.svg" id="2_icon"]
+
+[sub_resource type="Gradient" id="Gradient_sky"]
+offsets = PackedFloat32Array(0, 0.55, 1)
+colors = PackedColorArray(0.03, 0.05, 0.15, 1, 0.11, 0.18, 0.4, 1, 0.42, 0.52, 0.78, 1)
+
+[sub_resource type="GradientTexture2D" id="Texture_sky"]
+gradient = SubResource("Gradient_sky")
+fill_to = Vector2(0, 1)
+
+[sub_resource type="Gradient" id="Gradient_flake"]
+colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 0)
+
+[sub_resource type="GradientTexture2D" id="Texture_flake"]
+gradient = SubResource("Gradient_flake")
+width = 16
+height = 16
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(1, 0.5)
+
+[sub_resource type="LabelSettings" id="Text_title"]
+font_size = 66
+font_color = Color(1, 0.88, 0.5, 1)
+outline_size = 18
+outline_color = Color(0.36, 0.05, 0.1, 1)
+shadow_size = 10
+shadow_color = Color(0, 0, 0, 0.35)
+shadow_offset = Vector2(0, 6)
+
+[sub_resource type="LabelSettings" id="Text_tagline"]
+font_size = 22
+font_color = Color(0.88, 0.92, 1, 1)
+outline_size = 6
+outline_color = Color(0.04, 0.06, 0.14, 1)
+
+[node name="TitleScreen" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_title")
+
+[node name="Sky" type="TextureRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = SubResource("Texture_sky")
+expand_mode = 1
+
+[node name="Snow" type="CPUParticles2D" parent="."]
+position = Vector2(640, -24)
+amount = 180
+lifetime = 14.0
+preprocess = 14.0
+texture = SubResource("Texture_flake")
+emission_shape = 3
+emission_rect_extents = Vector2(760, 1)
+direction = Vector2(0.15, 1)
+spread = 20.0
+gravity = Vector2(3, 5)
+initial_velocity_min = 22.0
+initial_velocity_max = 55.0
+scale_amount_min = 0.2
+scale_amount_max = 0.6
+color = Color(1, 1, 1, 0.8)
+
+[node name="Hills" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+
+[node name="Far" type="Polygon2D" parent="Hills"]
+color = Color(0.62, 0.7, 0.88, 1)
+polygon = PackedVector2Array(-100, -90, 160, -150, 420, -105, 700, -170, 980, -110, 1250, -160, 1550, -100, 1900, -150, 2300, -95, 2700, -140, 2700, 10, -100, 10)
+
+[node name="Near" type="Polygon2D" parent="Hills"]
+color = Color(0.86, 0.9, 0.98, 1)
+polygon = PackedVector2Array(-100, -45, 260, -85, 560, -55, 900, -95, 1240, -50, 1600, -80, 2000, -45, 2700, -75, 2700, 10, -100, 10)
+
+[node name="Center" type="VBoxContainer" parent="."]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -420.0
+offset_top = -310.0
+offset_right = 420.0
+offset_bottom = 250.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 12
+alignment = 1
+
+[node name="Icon" type="TextureRect" parent="Center"]
+custom_minimum_size = Vector2(0, 112)
+layout_mode = 2
+texture = ExtResource("2_icon")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Title" type="Label" parent="Center"]
+theme_type_variation = &"TitleLabel"
+layout_mode = 2
+text = "GAME_TITLE"
+label_settings = SubResource("Text_title")
+horizontal_alignment = 1
+
+[node name="Tagline" type="Label" parent="Center"]
+theme_type_variation = &"StoryLabel"
+layout_mode = 2
+text = "TITLE_TAGLINE"
+label_settings = SubResource("Text_tagline")
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="Gap" type="Control" parent="Center"]
+custom_minimum_size = Vector2(0, 14)
+layout_mode = 2
+
+[node name="Play" type="Button" parent="Center"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(320, 0)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_font_sizes/font_size = 34
+text = "MENU_PLAY"
+
+[node name="Quit" type="Button" parent="Center"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(320, 0)
+layout_mode = 2
+size_flags_horizontal = 4
+text = "MENU_QUIT"
+
+[node name="Best" type="Label" parent="Center"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "MENU_NO_RECORD"
+label_settings = SubResource("Text_tagline")
+horizontal_alignment = 1
+
+[node name="Languages" type="HBoxContainer" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -460.0
+offset_top = 20.0
+offset_right = -20.0
+offset_bottom = 64.0
+grow_horizontal = 0
+theme_override_constants/separation = 10
+alignment = 2
+
+[node name="Footer" type="PanelContainer" parent="."]
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 40.0
+offset_top = -76.0
+offset_right = -40.0
+offset_bottom = -14.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+theme_type_variation = &"HintPanel"
+
+[node name="Controls" type="HFlowContainer" parent="Footer"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/h_separation = 30
+theme_override_constants/v_separation = 8
+alignment = 1

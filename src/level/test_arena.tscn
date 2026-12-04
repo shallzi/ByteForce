@@ -1,0 +1,231 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/level/test_arena.gd" id="1_main"]
+[ext_resource type="PackedScene" path="res://src/player/player.tscn" id="2_player"]
+[ext_resource type="Script" path="res://src/camera/iso_camera.gd" id="3_camera"]
+[ext_resource type="Script" path="res://src/physics/surface_zone.gd" id="4_zone"]
+[ext_resource type="Resource" path="res://src/physics/surfaces/ice.tres" id="5_ice"]
+[ext_resource type="Resource" path="res://src/physics/surfaces/drift.tres" id="6_drift"]
+[ext_resource type="Script" path="res://src/level/enemy_spawner.gd" id="7_spawner"]
+[ext_resource type="PackedScene" path="res://src/enemies/mouse_scout.tscn" id="8_scout"]
+[ext_resource type="PackedScene" path="res://src/enemies/mouse_heavy.tscn" id="9_heavy"]
+[ext_resource type="PackedScene" path="res://src/ui/hud.tscn" id="10_hud"]
+[ext_resource type="PackedScene" path="res://src/ui/results_screen.tscn" id="11_results"]
+[ext_resource type="PackedScene" path="res://src/ui/pause_menu.tscn" id="12_pause"]
+[ext_resource type="Material" path="res://src/visual/materials/snow_ground.tres" id="13_snow"]
+
+[sub_resource type="Environment" id="Environment_winter"]
+background_mode = 1
+background_color = Color(0.5, 0.62, 0.8, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.7, 0.76, 0.95, 1)
+ambient_light_energy = 0.4
+
+[sub_resource type="StandardMaterial3D" id="Mat_snowbank"]
+albedo_color = Color(0.7, 0.76, 0.88, 1)
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="Mat_gift_red"]
+albedo_color = Color(0.75, 0.1, 0.14, 1)
+
+[sub_resource type="StandardMaterial3D" id="Mat_gift_green"]
+albedo_color = Color(0.1, 0.48, 0.25, 1)
+
+[sub_resource type="StandardMaterial3D" id="Mat_frozen"]
+albedo_color = Color(0.62, 0.82, 0.98, 1)
+metallic = 0.2
+roughness = 0.15
+
+[sub_resource type="BoxShape3D" id="Shape_ground"]
+size = Vector3(44, 1, 44)
+
+[sub_resource type="BoxMesh" id="Mesh_ground"]
+material = ExtResource("13_snow")
+size = Vector3(120, 1, 120)
+
+[sub_resource type="BoxShape3D" id="Shape_wall_x"]
+size = Vector3(46, 2, 1)
+
+[sub_resource type="BoxMesh" id="Mesh_wall_x"]
+material = SubResource("Mat_snowbank")
+size = Vector3(46, 2, 1)
+
+[sub_resource type="BoxShape3D" id="Shape_wall_z"]
+size = Vector3(1, 2, 44)
+
+[sub_resource type="BoxMesh" id="Mesh_wall_z"]
+material = SubResource("Mat_snowbank")
+size = Vector3(1, 2, 44)
+
+[sub_resource type="BoxShape3D" id="Shape_gift"]
+size = Vector3(1.6, 1.6, 1.6)
+
+[sub_resource type="BoxMesh" id="Mesh_gift_red"]
+material = SubResource("Mat_gift_red")
+size = Vector3(1.6, 1.6, 1.6)
+
+[sub_resource type="BoxMesh" id="Mesh_gift_green"]
+material = SubResource("Mat_gift_green")
+size = Vector3(1.6, 1.6, 1.6)
+
+[sub_resource type="CylinderShape3D" id="Shape_pillar"]
+height = 3.0
+radius = 0.9
+
+[sub_resource type="CylinderMesh" id="Mesh_pillar"]
+material = SubResource("Mat_frozen")
+top_radius = 0.7
+bottom_radius = 0.9
+height = 3.0
+
+[node name="TestArena" type="Node3D"]
+script = ExtResource("1_main")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_winter")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+rotation = Vector3(-0.872665, 0.523599, 0)
+light_color = Color(1, 0.97, 0.92, 1)
+light_energy = 0.65
+shadow_enabled = true
+
+[node name="Camera" type="Camera3D" parent="." node_paths=PackedStringArray("target")]
+projection = 1
+size = 14.0
+far = 200.0
+script = ExtResource("3_camera")
+target = NodePath("../Player")
+
+[node name="Arena" type="Node3D" parent="."]
+
+[node name="Ground" type="StaticBody3D" parent="Arena"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
+
+[node name="Shape" type="CollisionShape3D" parent="Arena/Ground"]
+shape = SubResource("Shape_ground")
+
+[node name="Mesh" type="MeshInstance3D" parent="Arena/Ground"]
+mesh = SubResource("Mesh_ground")
+
+[node name="WallNorth" type="StaticBody3D" parent="Arena"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, -22.5)
+
+[node name="Shape" type="CollisionShape3D" parent="Arena/WallNorth"]
+shape = SubResource("Shape_wall_x")
+
+[node name="Mesh" type="MeshInstance3D" parent="Arena/WallNorth"]
+mesh = SubResource("Mesh_wall_x")
+
+[node name="WallSouth" type="StaticBody3D" parent="Arena"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 22.5)
+
+[node name="Shape" type="CollisionShape3D" parent="Arena/WallSouth"]
+shape = SubResource("Shape_wall_x")
+
+[node name="Mesh" type="MeshInstance3D" parent="Arena/WallSouth"]
+mesh = SubResource("Mesh_wall_x")
+
+[node name="WallWest" type="StaticBody3D" parent="Arena"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22.5, 1, 0)
+
+[node name="Shape" type="CollisionShape3D" parent="Arena/WallWest"]
+shape = SubResource("Shape_wall_z")
+
+[node name="Mesh" type="MeshInstance3D" parent="Arena/WallWest"]
+mesh = SubResource("Mesh_wall_z")
+
+[node name="WallEast" type="StaticBody3D" parent="Arena"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22.5, 1, 0)
+
+[node name="Shape" type="CollisionShape3D" parent="Arena/WallEast"]
+shape = SubResource("Shape_wall_z")
+
+[node name="Mesh" type="MeshInstance3D" parent="Arena/WallEast"]
+mesh = SubResource("Mesh_wall_z")
+
+[node name="GiftRed" type="StaticBody3D" parent="Arena"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 0.8, -7)
+
+[node name="Shape" type="CollisionShape3D" parent="Arena/GiftRed"]
+shape = SubResource("Shape_gift")
+
+[node name="Mesh" type="MeshInstance3D" parent="Arena/GiftRed"]
+mesh = SubResource("Mesh_gift_red")
+
+[node name="GiftGreen" type="StaticBody3D" parent="Arena"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16, 0.8, 15)
+
+[node name="Shape" type="CollisionShape3D" parent="Arena/GiftGreen"]
+shape = SubResource("Shape_gift")
+
+[node name="Mesh" type="MeshInstance3D" parent="Arena/GiftGreen"]
+mesh = SubResource("Mesh_gift_green")
+
+[node name="GiftRed2" type="StaticBody3D" parent="Arena"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16, 0.8, 14)
+
+[node name="Shape" type="CollisionShape3D" parent="Arena/GiftRed2"]
+shape = SubResource("Shape_gift")
+
+[node name="Mesh" type="MeshInstance3D" parent="Arena/GiftRed2"]
+mesh = SubResource("Mesh_gift_red")
+
+[node name="FrozenFountain" type="StaticBody3D" parent="Arena"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, -15)
+
+[node name="Shape" type="CollisionShape3D" parent="Arena/FrozenFountain"]
+shape = SubResource("Shape_pillar")
+
+[node name="Mesh" type="MeshInstance3D" parent="Arena/FrozenFountain"]
+mesh = SubResource("Mesh_pillar")
+
+[node name="IceRink" type="Area3D" parent="Arena"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7, 0, -6)
+script = ExtResource("4_zone")
+profile = ExtResource("5_ice")
+size = Vector2(14, 10)
+
+[node name="IceStrip" type="Area3D" parent="Arena"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 0, 5)
+script = ExtResource("4_zone")
+profile = ExtResource("5_ice")
+size = Vector2(6, 16)
+
+[node name="Snowdrift" type="Area3D" parent="Arena"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 0, 10)
+script = ExtResource("4_zone")
+profile = ExtResource("6_drift")
+size = Vector2(7, 5)
+surface_priority = 2
+
+[node name="Player" parent="." instance=ExtResource("2_player")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 0, 3)
+
+[node name="EnemySpawner" type="Node3D" parent="."]
+script = ExtResource("7_spawner")
+enemy_scenes = Array[PackedScene]([ExtResource("8_scout"), ExtResource("8_scout"), ExtResource("8_scout"), ExtResource("9_heavy")])
+
+[node name="SpawnNW" type="Marker3D" parent="EnemySpawner"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18, 0, -18)
+
+[node name="SpawnN" type="Marker3D" parent="EnemySpawner"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0, -18)
+
+[node name="SpawnNE" type="Marker3D" parent="EnemySpawner"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18, 0, -18)
+
+[node name="SpawnE" type="Marker3D" parent="EnemySpawner"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18, 0, 3)
+
+[node name="SpawnSE" type="Marker3D" parent="EnemySpawner"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 0, 18)
+
+[node name="SpawnSW" type="Marker3D" parent="EnemySpawner"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18, 0, 0)
+
+[node name="HUD" parent="." instance=ExtResource("10_hud")]
+
+[node name="PauseMenu" parent="." instance=ExtResource("12_pause")]
+
+[node name="ResultsScreen" parent="." instance=ExtResource("11_results")]

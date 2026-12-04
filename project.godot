@@ -1,0 +1,61 @@
+; Engine configuration file.
+; It's best edited using the editor UI and not directly,
+; since the parameters that go here are not all obvious.
+;
+; Format:
+;   [section] ; section goes between []
+;   param=value ; assign values to parameters
+
+config_version=5
+
+[application]
+
+config/name="Nutcracker Ice Waltz"
+config/description="Christmas hackathon game: the Nutcracker vs the Mouse King on snow and ice."
+run/main_scene="res://src/ui/title_screen.tscn"
+config/features=PackedStringArray("4.4", "GL Compatibility")
+config/icon="res://icon.svg"
+
+[autoload]
+
+Events="*res://src/autoload/events.gd"
+Settings="*res://src/autoload/settings.gd"
+Typography="*res://src/autoload/typography.gd"
+Fx="*res://src/autoload/fx.gd"
+Audio="*res://src/autoload/audio.gd"
+StyleMeter="*res://src/autoload/style_meter.gd"
+GameState="*res://src/autoload/game_state.gd"
+Waltz="*res://src/autoload/waltz.gd"
+ArtStyle="*res://src/visual/art_style.gd"
+
+[display]
+
+window/size/viewport_width=1280
+window/size/viewport_height=720
+window/stretch/mode="canvas_items"
+window/stretch/aspect="expand"
+
+[gui]
+
+theme/custom="res://src/ui/theme.tres"
+
+[internationalization]
+
+locale/translations=PackedStringArray("res://locale/translations.en.translation", "res://locale/translations.ru.translation", "res://locale/translations.kk.translation")
+
+[layer_names]
+
+3d_physics/layer_1="world"
+3d_physics/layer_2="player"
+3d_physics/layer_3="enemies"
+3d_physics/layer_4="surfaces"
+
+[physics]
+
+common/physics_ticks_per_second=60
+
+[rendering]
+
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
+lights_and_shadows/directional_shadow/size=2048

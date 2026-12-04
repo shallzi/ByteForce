@@ -1,0 +1,13 @@
+# Godot 4 cache (re-created on import)
+.godot/
+/android/
+
+# Builds go to GitHub Releases / itch.io, not into the repo
+/build/
+
+# OS junk
+.DS_Store
+Thumbs.db
+
+# Python
+__pycache__/
