@@ -1,8 +1,5 @@
 extends CanvasLayer
-## Shown when a run ends, in victory or defeat: score, best result, style
-## rank, kills and time. One key (R) or one click to go again.
 
-## Let the last blow land before the screen covers it.
 const VICTORY_DELAY := 1.8
 const DEFEAT_DELAY := 1.2
 
@@ -11,8 +8,8 @@ const DEFEAT_DELAY := 1.2
 @onready var _subtitle: Label = %Subtitle
 @onready var _rank_letter: Label = %RankLetter
 @onready var _rank_name: Label = %RankName
-@onready var _score: Label = %Score
-@onready var _best: Label = %Best
+@onready var _record_rank: Label = %Score
+@onready var _best_time: Label = %Best
 @onready var _new_record: Label = %NewRecord
 @onready var _kills: Label = %Kills
 @onready var _time: Label = %Time
@@ -47,8 +44,9 @@ func _show() -> void:
 	_rank_letter.text = StyleMeter.rank_letter(GameState.best_rank)
 	_rank_letter.modulate = UiPalette.rank_color(GameState.best_rank)
 	_rank_name.text = StyleMeter.rank_name_key(GameState.best_rank)
-	_score.text = str(GameState.score)
-	_best.text = str(GameState.best_score)
+	_record_rank.text = StyleMeter.rank_letter(GameState.record_rank)
+	_record_rank.modulate = UiPalette.rank_color(GameState.record_rank)
+	_best_time.text = GameState.time_text(GameState.best_time) if GameState.best_time > 0.0 else "—"
 	_new_record.visible = GameState.is_new_record
 	_kills.text = str(GameState.kills)
 	_time.text = GameState.elapsed_text()
@@ -79,3 +77,4 @@ func _on_retry_pressed() -> void:
 func _on_menu_pressed() -> void:
 	Audio.play(&"ui_click", 0.0)
 	GameState.go_to_menu()
+

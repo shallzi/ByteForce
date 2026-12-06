@@ -1,7 +1,3 @@
-// The skating figure: a frosty line behind the Nutcracker (UV.x = age, 0 new
-// .. 1 old; UV.y across) and the flash that fills a closed loop (fill = 1,
-// UV.y = 0 in the middle .. 1 at the edge). Blue rims and a white core, so
-// it shows on snow and on ice.
 shader_type spatial;
 render_mode unshaded, blend_mix, depth_draw_never, cull_disabled, shadows_disabled, fog_disabled;
 
@@ -22,3 +18,4 @@ void fragment() {
 		ALPHA = (1.0 - smoothstep(0.75, 1.0, across)) * smoothstep(0.0, 0.5, young) * 0.85 * fade;
 	}
 }
+

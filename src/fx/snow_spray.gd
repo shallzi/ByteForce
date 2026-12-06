@@ -1,23 +1,18 @@
 class_name SnowSpray
 extends CPUParticles3D
-## Kicks up snow from under a body while it slides fast, and leaves a skid
-## trail behind it: grooves in snow, white scratches on ice.
-## Works under any CharacterBody3D parent (the Nutcracker, mice).
 
 const TRAIL_STEP := 0.3
 const SNOW_MARK := Color(0.36, 0.43, 0.72, 0.5)
 const ICE_MARK := Color(0.93, 0.97, 1.0, 0.7)
-## Mark heights: above room floors (0.02) and above ice slabs (0.045).
 const SNOW_MARK_HEIGHT := 0.03
 const ICE_MARK_HEIGHT := 0.06
 
 @export var min_speed := 4.5
+@export var emit_particles := true
 @export_group("Skid trail")
-## Snow only takes a groove at dash speed; ice scratches even when gliding.
 @export var trail_min_speed := 7.5
 @export var ice_trail_min_speed := 2.5
 @export var trail_width := 0.32
-## > 0: two parallel lines this far apart (the Nutcracker's skate blades).
 @export var trail_gap := 0.0
 
 var _last_mark := Vector3.ZERO
@@ -29,7 +24,7 @@ var _marking := false
 
 func _physics_process(_delta: float) -> void:
 	var speed := IsoMath.flat(_body.velocity).length()
-	var should_emit := speed > min_speed
+	var should_emit := emit_particles and speed > min_speed
 	if should_emit != emitting:
 		emitting = should_emit
 	_update_trail(speed)
@@ -59,3 +54,4 @@ func _update_trail(speed: float) -> void:
 	else:
 		Fx.skid_mark(_last_mark, feet, trail_width, color, height)
 	_last_mark = feet
+

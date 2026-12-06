@@ -1,10 +1,6 @@
 @tool
 class_name ToyTrain
 extends Node3D
-## A wind-up toy train that circles the Christmas tree and runs over
-## anything on its track. A hazard for the Nutcracker (dash through it, or
-## step aside when it whistles) and a weapon against the mice: knock them
-## onto the rails and let the train do the rest.
 
 const RED := Color(0.82, 0.12, 0.16)
 const BLUE := Color(0.18, 0.32, 0.75)
@@ -14,16 +10,20 @@ const BLACK := Color(0.08, 0.08, 0.1)
 const STEEL := Color(0.72, 0.76, 0.84)
 const SLEEPER := Color(0.36, 0.22, 0.12)
 const HIT_COOLDOWN := 0.9
+const PLAYER_DAMAGE := 15
 const WHISTLE_DISTANCE := 7.0
 const WHISTLE_COOLDOWN := 6.0
-## Distance along the track between the centres of two cars.
 const CAR_SPACING := 1.85
+const CHUG_DB := -13.0
+const SOUND_NEAR := 4.0
+const SOUND_FAR := 15.0
+const WHISTLE_DB := -3.0
+const WHISTLE_EVERY := Vector2(7.0, 14.0)
 
 @export var radius := 6.5:
 	set(value):
 		radius = value
 		_rebuild()
-## Metres per second along the track; negative runs clockwise.
 @export var speed := 4.2
 @export var wagons := 2:
 	set(value):
@@ -33,14 +33,30 @@ const CAR_SPACING := 1.85
 var _angle := 0.0
 var _cars: Array[Node3D] = []
 var _hit_boxes: Array[Area3D] = []
-var _cooldowns := {}  # instance id -> seconds
+var _cooldowns := {}
 var _whistle_left := 0.0
 var _callout_left := 0.0
 var _generated: Node3D
+var _chug: AudioStreamPlayer
+var _sound_gain := 0.0
+var _random_whistle_in := 5.0
 
 
 func _ready() -> void:
 	_rebuild()
+	if Engine.is_editor_hint():
+		return
+	var stream := load("res://assets/audio/sfx/train_chug.wav") as AudioStreamWAV
+	if stream:
+		stream = stream.duplicate()
+		stream.loop_mode = AudioStreamWAV.LOOP_FORWARD
+		stream.loop_begin = 0
+		stream.loop_end = int(stream.get_length() * stream.mix_rate)
+		_chug = AudioStreamPlayer.new()
+		_chug.stream = stream
+		_chug.bus = &"SFX"
+		_chug.volume_db = -80.0
+		add_child(_chug)
 
 
 func _rebuild() -> void:
@@ -72,6 +88,7 @@ func _physics_process(delta: float) -> void:
 	_angle += speed / radius * delta
 	_place_cars()
 	_whistle_left -= delta
+	_random_whistle_in -= delta
 	_callout_left -= delta
 	for id in _cooldowns.keys():
 		_cooldowns[id] -= delta
@@ -80,7 +97,31 @@ func _physics_process(delta: float) -> void:
 	for i in _hit_boxes.size():
 		for body in _hit_boxes[i].get_overlapping_bodies():
 			_run_over(body, _cars[i])
+	_update_sound_gain(delta)
 	_maybe_whistle()
+	_update_chug()
+
+
+func _update_sound_gain(delta: float) -> void:
+	var listener := Audio.listener_point()
+	var target := 0.0
+	if listener.is_finite():
+		var from_track := maxf(IsoMath.flat(listener - global_position).length() - radius, 0.0)
+		target = clampf(1.0 - (from_track - SOUND_NEAR) / (SOUND_FAR - SOUND_NEAR), 0.0, 1.0)
+	_sound_gain = move_toward(_sound_gain, target, delta * 1.5)
+
+
+func _update_chug() -> void:
+	if _chug == null or _cars.is_empty():
+		return
+	if _sound_gain <= 0.02:
+		if _chug.playing:
+			_chug.stop()
+		return
+	_chug.volume_db = CHUG_DB + linear_to_db(_sound_gain)
+	_chug.pitch_scale = clampf(absf(speed) / 4.2, 0.5, 2.0)
+	if not _chug.playing:
+		_chug.play()
 
 
 func _place_cars() -> void:
@@ -88,7 +129,6 @@ func _place_cars() -> void:
 		var angle := _angle - i * CAR_SPACING / radius * signf(speed)
 		var on_track := Vector3(cos(angle), 0.0, sin(angle)) * radius
 		_cars[i].position = on_track
-		# Tangent of the circle in the direction of travel.
 		var heading := Vector3(-sin(angle), 0.0, cos(angle)) * signf(speed)
 		_cars[i].rotation.y = IsoMath.yaw_of(heading)
 
@@ -104,7 +144,7 @@ func _run_over(body: Node3D, car: Node3D) -> void:
 	var outward := IsoMath.flat(body.global_position - global_position).normalized()
 	var direction := (forward * 0.7 + outward * 0.7).normalized()
 	if body is Player:
-		body.take_hit(HitInfo.new(1, direction * 9.0, 0.3, false, self))
+		body.take_hit(HitInfo.new(PLAYER_DAMAGE, direction * 9.0, 0.3, false, self))
 	else:
 		body.take_hit(HitInfo.new(2, direction * 15.0, 0.4, true, self))
 		if body is MouseEnemy:
@@ -117,18 +157,19 @@ func _run_over(body: Node3D, car: Node3D) -> void:
 	Audio.play(&"bump")
 
 
-## A warning toot when the engine is about to reach the Nutcracker.
 func _maybe_whistle() -> void:
-	if _whistle_left > 0.0 or _cars.is_empty():
+	if _whistle_left > 0.0 or _cars.is_empty() or _sound_gain <= 0.2:
 		return
 	var player := get_tree().get_first_node_in_group(&"player") as Node3D
 	if player == null:
 		return
 	var engine := _cars[0]
 	var to_player := IsoMath.flat(player.global_position - engine.global_position)
-	if to_player.length() < WHISTLE_DISTANCE and to_player.normalized().dot(-engine.global_basis.z) > 0.3:
-		_whistle_left = WHISTLE_COOLDOWN
-		Audio.play(&"train_whistle", 0.03, -4.0)
+	var warn := to_player.length() < WHISTLE_DISTANCE and to_player.normalized().dot(-engine.global_basis.z) > 0.3
+	if warn or _random_whistle_in <= 0.0:
+		_whistle_left = WHISTLE_COOLDOWN if warn else 3.0
+		_random_whistle_in = randf_range(WHISTLE_EVERY.x, WHISTLE_EVERY.y)
+		Audio.play(&"train_whistle", 0.02, WHISTLE_DB + linear_to_db(_sound_gain))
 
 
 func _add_hit_box(car: Node3D) -> Area3D:
@@ -175,8 +216,6 @@ func _smoke() -> CPUParticles3D:
 	return particles
 
 
-# --- Meshes -------------------------------------------------------------------
-
 func _track_mesh() -> ArrayMesh:
 	var key := "train_track_%.2f" % radius
 	var mesh := ModelKit.cached(key)
@@ -196,7 +235,6 @@ func _track_mesh() -> ArrayMesh:
 	return sketch.build(key)
 
 
-## A thin torus lying flat: one rail.
 static func _ring(key: String, ring_radius: float, thickness: float) -> ArrayMesh:
 	var cached := ModelKit.cached(key)
 	if cached:
@@ -221,7 +259,6 @@ func _locomotive_mesh() -> ArrayMesh:
 	var gold := ModelKit.paint(GOLD, true)
 	var black := ModelKit.paint(BLACK)
 	_chassis(sketch, 1.7)
-	# Boiler along -Z (the front), gold bands, chimney, dome, cab behind.
 	var boiler := ModelKit.lathe("train_boiler", PackedVector2Array([
 		Vector2(0.0, 0.0), Vector2(0.33, 0.0), Vector2(0.34, 0.05), Vector2(0.34, 1.0), Vector2(0.28, 1.04), Vector2(0.0, 1.05),
 	]), 14)
@@ -263,7 +300,6 @@ func _wagon_mesh(index: int) -> ArrayMesh:
 	var trim := BoxMesh.new()
 	trim.size = Vector3(0.92, 0.07, 1.36)
 	sketch.add(trim, ModelKit.paint(GOLD, true), Vector3(0, 0.83, 0))
-	# The cargo: presents, of course.
 	var colors := [[RED, GOLD], [Color(0.97, 0.96, 0.94), RED], [GOLD, GREEN]]
 	for i in 2:
 		var pair: Array = colors[(index + i) % colors.size()]
@@ -291,3 +327,4 @@ func _chassis(sketch: ModelKit.Sketch, car_length: float) -> void:
 		for side: float in [-1.0, 1.0]:
 			sketch.add(wheel, ModelKit.paint(RED), Vector3(side * 0.47, 0.24, z), Vector3(0, 0, 90))
 			sketch.add(hub, ModelKit.paint(GOLD, true), Vector3(side * 0.53, 0.24, z), Vector3(0, 0, 90))
+

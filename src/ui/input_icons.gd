@@ -1,12 +1,8 @@
 class_name InputIcons
-## Builds key-cap and mouse icons for input actions straight from the
-## bindings in Settings, so the tutorial, the pause menu and the title
-## screen always show the real keys.
 
 const MOVE_ACTIONS: Array[StringName] = [&"move_up", &"move_left", &"move_down", &"move_right"]
 
 
-## Icons plus a short caption: "[LMB] / [J]  Saber".
 static func hint(action: StringName, text_key: String, font_size := 20) -> HBoxContainer:
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override(&"separation", 10)
@@ -20,25 +16,58 @@ static func hint(action: StringName, text_key: String, font_size := 20) -> HBoxC
 	return row
 
 
-## Icons for one action, alternatives separated by a slash.
-## &"move" gives the WASD cluster.
 static func for_action(action: StringName) -> Control:
-	if action == &"move":
-		return _movement_cluster()
-	var icons: Array[Control] = []
-	for mouse_button: MouseButton in Settings.MOUSE_BINDINGS.get(action, []):
-		icons.append(MouseIcon.create(mouse_button))
-	for keycode: Key in Settings.KEY_BINDINGS.get(action, []):
-		icons.append(key_cap(OS.get_keycode_string(keycode)))
+	if action == &"back_attack" or action == &"back_snowball":
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override(&"separation", 4)
+		row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		row.add_child(BackArrow.new())
+		row.add_child(_plus())
+		row.add_child(ActionPrompt.create(&"attack_saber"))
+		return row
+	return ActionPrompt.create(action)
 
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override(&"separation", 6)
-	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	for i in icons.size():
-		if i > 0:
-			row.add_child(_slash())
-		row.add_child(icons[i])
-	return row
+
+static func icons_for(action: StringName, device: int) -> Array[Control]:
+	var icons: Array[Control] = []
+	var pad := device != InputDevice.Device.KEYBOARD
+	var playstation := device == InputDevice.Device.PLAYSTATION
+	if action == &"move":
+		icons.append(PadIcon.stick(false, playstation) if pad else _movement_cluster())
+		return icons
+	if not InputMap.has_action(action):
+		return icons
+	for event in InputMap.action_get_events(action):
+		var icon := icon_for_event(event, playstation)
+		if icon == null:
+			continue
+		var is_pad_event := event is InputEventJoypadButton or event is InputEventJoypadMotion
+		if is_pad_event == pad:
+			icons.append(icon)
+		else:
+			icon.free()
+	return icons
+
+
+static func icon_for_event(event: InputEvent, playstation := false) -> Control:
+	if event is InputEventKey:
+		return key_cap(key_name(event as InputEventKey))
+	if event is InputEventMouseButton:
+		var index := (event as InputEventMouseButton).button_index
+		if index in [MOUSE_BUTTON_LEFT, MOUSE_BUTTON_RIGHT, MOUSE_BUTTON_MIDDLE]:
+			return MouseIcon.create(index)
+		return key_cap("M%d" % index)
+	if event is InputEventJoypadButton:
+		return PadIcon.create((event as InputEventJoypadButton).button_index, playstation)
+	if event is InputEventJoypadMotion:
+		var motion := event as InputEventJoypadMotion
+		return PadIcon.from_axis(motion.axis, motion.axis_value, playstation)
+	return null
+
+
+static func key_name(event: InputEventKey) -> String:
+	var code := event.physical_keycode if event.physical_keycode != KEY_NONE else event.keycode
+	return OS.get_keycode_string(code)
 
 
 static func key_cap(text: String) -> Label:
@@ -53,11 +82,30 @@ static func key_cap(text: String) -> Label:
 	return cap
 
 
-## W on top, A S D below, like on the keyboard.
+static func slash() -> Label:
+	var label := Label.new()
+	label.text = "/"
+	label.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	label.modulate = Color(1, 1, 1, 0.6)
+	label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	return label
+
+
+static func _plus() -> Label:
+	var label := slash()
+	label.text = "+"
+	return label
+
+
 static func _movement_cluster() -> Control:
 	var keys: Array[Label] = []
 	for action in MOVE_ACTIONS:
-		keys.append(key_cap(OS.get_keycode_string(Settings.KEY_BINDINGS[action][0])))
+		var text := "?"
+		for event in InputMap.action_get_events(action):
+			if event is InputEventKey:
+				text = key_name(event as InputEventKey)
+				break
+		keys.append(key_cap(text))
 	var top := HBoxContainer.new()
 	top.alignment = BoxContainer.ALIGNMENT_CENTER
 	top.add_child(keys[0])
@@ -72,11 +120,3 @@ static func _movement_cluster() -> Control:
 	cluster.add_child(bottom)
 	return cluster
 
-
-static func _slash() -> Label:
-	var slash := Label.new()
-	slash.text = "/"
-	slash.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
-	slash.modulate = Color(1, 1, 1, 0.6)
-	slash.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	return slash

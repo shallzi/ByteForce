@@ -1,7 +1,5 @@
 class_name SurfaceSensor
 extends Area3D
-## Small area at a body's feet that tracks which SurfaceZone it stands in.
-## Outside every zone the body is on regular packed snow.
 
 var current: SurfaceProfile = SlidePhysics.DEFAULT_SURFACE
 
@@ -30,7 +28,6 @@ func _on_area_exited(area: Area3D) -> void:
 		_refresh()
 
 
-## Highest priority wins; on a tie, the zone entered last.
 func _refresh() -> void:
 	current = SlidePhysics.DEFAULT_SURFACE
 	var best_priority := -1
@@ -38,3 +35,4 @@ func _refresh() -> void:
 		if zone.profile and zone.surface_priority >= best_priority:
 			best_priority = zone.surface_priority
 			current = zone.profile
+

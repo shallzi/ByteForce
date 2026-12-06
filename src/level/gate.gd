@@ -1,8 +1,6 @@
 @tool
 class_name Gate
 extends StaticBody3D
-## A wall of ice across a doorway. Zones close it behind the Nutcracker
-## (the arena locks while mice are around) and open it once the zone is clear.
 
 @export var width := 8.0:
 	set(value):
@@ -32,10 +30,17 @@ func open() -> void:
 	if is_open:
 		return
 	is_open = true
-	# Deferred: zones may call this from inside a physics callback.
 	_shape_node.set_deferred(&"disabled", true)
 	_slide_to(_mesh_height(true))
 	Audio.play(&"gate")
+
+
+func open_instantly() -> void:
+	is_open = true
+	if _tween:
+		_tween.kill()
+	_shape_node.disabled = true
+	_mesh_node.position.y = _mesh_height(true)
 
 
 func close() -> void:
@@ -47,7 +52,6 @@ func close() -> void:
 	Audio.play(&"gate")
 
 
-## Closed: standing on the floor. Open: sunk below it, hidden by the ground.
 func _mesh_height(open_state: bool) -> float:
 	return -height * 0.5 - 0.05 if open_state else height * 0.5
 
@@ -68,9 +72,9 @@ func _build() -> void:
 		_mesh_node = MeshInstance3D.new()
 		add_child(_mesh_node)
 	var box := BoxShape3D.new()
-	box.size = Vector3(width, height, thickness)
+	box.size = Vector3(width, ArenaRoom.COLLISION_HEIGHT, thickness)
 	_shape_node.shape = box
-	_shape_node.position.y = height * 0.5
+	_shape_node.position.y = ArenaRoom.COLLISION_HEIGHT * 0.5
 
 	var material := StandardMaterial3D.new()
 	material.albedo_color = Color(0.55, 0.8, 1.0, 0.75)
@@ -82,3 +86,4 @@ func _build() -> void:
 	mesh.material = material
 	_mesh_node.mesh = mesh
 	_mesh_node.position.y = _mesh_height(is_open)
+

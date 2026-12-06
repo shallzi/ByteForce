@@ -1,8 +1,6 @@
 @tool
 class_name GiftBox
 extends StaticBody3D
-## A present that can be smashed: by the saber, a snowball, a mouse slammed
-## into it or the toy train. Inside: a mandarin or a baursak that heals.
 
 const COLORS := [
 	[Color(0.8, 0.1, 0.15), Color(0.98, 0.84, 0.35)],
@@ -21,7 +19,6 @@ const COLORS := [
 		variant = value
 		_rebuild()
 @export var health := 2
-## Chance that something good is inside.
 @export_range(0.0, 1.0) var treat_chance := 0.7
 
 var _generated: Node3D
@@ -104,3 +101,4 @@ func _rebuild() -> void:
 	shape.position.y = size * 0.55
 	shape.rotation.y = deg_to_rad(variant * 23.0)
 	add_child(shape)
+

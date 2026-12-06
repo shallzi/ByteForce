@@ -1,39 +1,39 @@
 extends Node
-## Session bookkeeping and scene flow: score, kills, time, the saved best
-## result, restart and the way back to the title screen.
-## Score = style points × rank multiplier, so playing stylishly pays twice.
 
-signal score_changed(score: int)
 signal session_ended(victory: bool)
+signal cutscene_started
+signal gameplay_started
 
 const RECORDS_PATH := "user://records.cfg"
+const CHECKPOINT_PATH := "user://checkpoint.cfg"
 const TITLE_SCENE := "res://src/ui/title_screen.tscn"
 const LEVEL_SCENE := "res://src/level/level.tscn"
 
-var score := 0
 var kills := 0
 var elapsed := 0.0
 var best_rank := 0
-var best_score := 0
-## Best style rank reached in the record run.
 var record_rank := 0
+var best_time := 0.0
 var is_running := false
-## Results of the last finished run, for the results screen.
+var in_cutscene := false
 var victory := false
 var is_new_record := false
-## The tutorial is shown until it is finished once per launch, so a quick
-## restart skips it, but the next player at the jury's laptop sees it.
 var tutorial_done := false
+var persist := true
+var presentation := false
+var _persist_before := true
+var _launch_checked := false
 
-var _score_exact := 0.0
+var _intro_requested := false
+var _resume: Dictionary = {}
+var _level_scene: PackedScene
 
 
 func _ready() -> void:
-	StyleMeter.points_gained.connect(_on_points_gained)
 	StyleMeter.rank_changed.connect(_on_rank_changed)
 	Events.enemy_killed.connect(_on_enemy_killed)
 	Events.player_died.connect(end_session.bind(false))
-	# Closing the window goes through quit_game() too.
+	Events.zone_cleared.connect(_on_zone_cleared)
 	get_tree().auto_accept_quit = false
 	_load_records()
 
@@ -48,37 +48,85 @@ func _process(delta: float) -> void:
 		elapsed += delta
 
 
-func start_session() -> void:
-	score = 0
-	kills = 0
-	elapsed = 0.0
-	best_rank = 0
+func start_session(resume: Dictionary = {}) -> void:
+	kills = resume.get("kills", 0)
+	elapsed = resume.get("elapsed", 0.0)
+	best_rank = resume.get("best_rank", 0)
 	victory = false
 	is_new_record = false
-	_score_exact = 0.0
 	is_running = true
 	StyleMeter.reset()
+	StyleAudio.apply_layers(0)
 	Waltz.reset()
 	Fx.reset()
-	score_changed.emit(score)
 
 
-func start_game() -> void:
-	_change_scene(LEVEL_SCENE)
+func start_game(force_intro := false) -> void:
+	_resume = {}
+	_intro_requested = force_intro or (Settings.cutscenes_enabled and not Settings.intro_seen)
+	_load_level()
 
 
-## Instant restart of the current level: no menus, no loading screen.
+func wants_launch_presentation() -> bool:
+	if _launch_checked:
+		return false
+	_launch_checked = true
+	return OS.get_cmdline_user_args().has("--presentation") or OS.get_cmdline_args().has("--presentation")
+
+
+func start_presentation() -> void:
+	if not presentation:
+		_persist_before = persist
+	presentation = true
+	persist = false
+	_resume = {}
+	_intro_requested = false
+	_load_level()
+
+
+func end_presentation() -> void:
+	if not presentation:
+		return
+	presentation = false
+	persist = _persist_before
+	go_to_menu()
+
+
+func continue_game() -> void:
+	_intro_requested = false
+	_resume = load_checkpoint()
+	_load_level()
+
+
+func consume_intro_request() -> bool:
+	var requested := _intro_requested
+	_intro_requested = false
+	return requested
+
+
+func consume_resume() -> Dictionary:
+	var resume := _resume
+	_resume = {}
+	return resume
+
+
 func restart() -> void:
 	_leave_level()
+	_resume = {}
+	_intro_requested = false
 	get_tree().reload_current_scene()
 
 
+func preload_level() -> void:
+	if _level_scene == null and ResourceLoader.load_threaded_get_status(LEVEL_SCENE) == ResourceLoader.THREAD_LOAD_INVALID_RESOURCE:
+		ResourceLoader.load_threaded_request(LEVEL_SCENE)
+
+
 func go_to_menu() -> void:
+	StyleAudio.apply_layers(0)
 	_change_scene(TITLE_SCENE)
 
 
-## Quits cleanly: the audio server lets go of a stream only on its next mix
-## step, and streams still held at exit are reported as leaks.
 func quit_game(exit_code := 0) -> void:
 	Audio.stop_all()
 	await get_tree().create_timer(0.1).timeout
@@ -90,22 +138,77 @@ func end_session(won: bool) -> void:
 		return
 	is_running = false
 	victory = won
-	is_new_record = score > best_score
+	var faster := won and (best_time <= 0.0 or elapsed < best_time)
+	is_new_record = best_rank > record_rank or faster
 	if is_new_record:
-		best_score = score
-		record_rank = best_rank
+		record_rank = maxi(record_rank, best_rank)
+		if faster:
+			best_time = elapsed
 		_save_records()
+	if won:
+		clear_checkpoint()
 	session_ended.emit(won)
 
 
-## Higher rank → every action is worth more score: D ×1 … SSS ×4.
-func score_multiplier() -> float:
-	return 1.0 + 0.5 * StyleMeter.rank
-
-
-## Elapsed time as m:ss for the results screen.
 func elapsed_text() -> String:
-	return "%d:%02d" % [int(elapsed / 60.0), int(elapsed) % 60]
+	return time_text(elapsed)
+
+
+static func time_text(seconds: float) -> String:
+	return "%d:%02d" % [int(seconds / 60.0), int(seconds) % 60]
+
+
+func begin_cutscene() -> void:
+	in_cutscene = true
+	cutscene_started.emit()
+
+
+func end_cutscene() -> void:
+	in_cutscene = false
+	Settings.mark_intro_seen()
+	gameplay_started.emit()
+
+
+func save_checkpoint(next_zone: int) -> void:
+	if not persist:
+		return
+	var config := ConfigFile.new()
+	config.set_value("checkpoint", "zone", next_zone)
+	config.set_value("checkpoint", "kills", kills)
+	config.set_value("checkpoint", "elapsed", elapsed)
+	config.set_value("checkpoint", "best_rank", best_rank)
+	config.save(CHECKPOINT_PATH)
+
+
+func has_checkpoint() -> bool:
+	return not load_checkpoint().is_empty()
+
+
+func load_checkpoint() -> Dictionary:
+	var config := ConfigFile.new()
+	if config.load(CHECKPOINT_PATH) != OK or not config.has_section_key("checkpoint", "zone"):
+		return {}
+	var data := {}
+	for key in config.get_section_keys("checkpoint"):
+		data[key] = config.get_value("checkpoint", key)
+	return data
+
+
+func clear_checkpoint() -> void:
+	if persist and FileAccess.file_exists(CHECKPOINT_PATH):
+		DirAccess.remove_absolute(CHECKPOINT_PATH)
+
+
+func _load_level() -> void:
+	ShaderWarmup.cover(get_tree())
+	_leave_level()
+	var status := ResourceLoader.load_threaded_get_status(LEVEL_SCENE)
+	if _level_scene == null and (status == ResourceLoader.THREAD_LOAD_LOADED or status == ResourceLoader.THREAD_LOAD_IN_PROGRESS):
+		_level_scene = ResourceLoader.load_threaded_get(LEVEL_SCENE)
+	if _level_scene:
+		get_tree().change_scene_to_packed(_level_scene)
+	else:
+		get_tree().change_scene_to_file(LEVEL_SCENE)
 
 
 func _change_scene(path: String) -> void:
@@ -113,22 +216,13 @@ func _change_scene(path: String) -> void:
 	get_tree().change_scene_to_file(path)
 
 
-## Whatever state the level left behind (pause, hitstop) must not leak
-## into the next scene.
 func _leave_level() -> void:
 	is_running = false
+	in_cutscene = false
 	get_tree().paused = false
 	Fx.reset()
-
-
-func _on_points_gained(points: float, _action: StringName) -> void:
-	if not is_running:
-		return
-	_score_exact += points * score_multiplier()
-	var new_score := int(_score_exact)
-	if new_score != score:
-		score = new_score
-		score_changed.emit(score)
+	Audio.stop_voice()
+	Audio.play_ambience(&"", 0.0, 0.3)
 
 
 func _on_rank_changed(new_rank: int, _old_rank: int) -> void:
@@ -139,15 +233,26 @@ func _on_enemy_killed(_enemy: Node3D) -> void:
 	kills += 1
 
 
+func _on_zone_cleared(zone: Node3D) -> void:
+	if not is_running or (zone as Zone).exit_gate == null:
+		return
+	var index := LevelDirector.ZONES.find(String(zone.name))
+	if index >= 0:
+		save_checkpoint(index + 1)
+
+
 func _load_records() -> void:
 	var config := ConfigFile.new()
 	if config.load(RECORDS_PATH) == OK:
-		best_score = config.get_value("records", "best_score", 0)
 		record_rank = config.get_value("records", "record_rank", 0)
+		best_time = config.get_value("records", "best_time", 0.0)
 
 
 func _save_records() -> void:
+	if not persist:
+		return
 	var config := ConfigFile.new()
-	config.set_value("records", "best_score", best_score)
 	config.set_value("records", "record_rank", record_rank)
+	config.set_value("records", "best_time", best_time)
 	config.save(RECORDS_PATH)
+

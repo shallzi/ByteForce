@@ -1,20 +1,16 @@
 extends CanvasLayer
-## Tutorial in the courtyard: one card at a time with the real keys and a
-## few words. A step is done by doing it, not by reading about it. Ends when
-## every step is done or the courtyard is cleared, whichever comes first;
-## after that a quick restart skips it (GameState.tutorial_done).
 
-## "count" is metres for movement and times for everything else.
 const STEPS := [
 	{"input": &"move", "action": &"move", "count": 6.0, "text": "TUTORIAL_MOVE"},
 	{"input": &"attack_saber", "action": &"saber", "count": 3.0, "text": "TUTORIAL_SABER"},
 	{"input": &"throw_snowball", "action": &"snowball", "count": 2.0, "text": "TUTORIAL_SNOWBALL"},
 	{"input": &"dash", "action": &"dash", "count": 1.0, "text": "TUTORIAL_DASH"},
+	{"input": &"jump", "action": &"jump", "count": 2.0, "text": "TUTORIAL_JUMP"},
+	{"input": &"lock_on", "action": &"lock_on", "count": 1.0, "text": "TUTORIAL_LOCK_ON"},
 	{"input": &"mount", "action": &"mount", "count": 1.0, "text": "TUTORIAL_MOUNT"},
 	{"input": &"attack_saber", "action": &"on_beat", "count": 3.0, "text": "TUTORIAL_WALTZ"},
 	{"input": &"move", "action": &"figure", "count": 1.0, "text": "TUTORIAL_FIGURE"},
 ]
-## Lets the zone banner read first.
 const START_DELAY := 0.8
 const DONE_TIME := 3.0
 const SLIDE_FROM_X := -480.0
@@ -42,6 +38,14 @@ func _ready() -> void:
 	Events.zone_cleared.connect(_on_zone_cleared)
 	_card_x = _card.position.x
 	_card.hide()
+	_begin.call_deferred()
+
+
+func _begin() -> void:
+	if is_queued_for_deletion():
+		return
+	if GameState.in_cutscene:
+		await GameState.gameplay_started
 	get_tree().create_timer(START_DELAY, false).timeout.connect(_show_next_step)
 
 
@@ -58,7 +62,6 @@ func _notification(what: int) -> void:
 		_refresh_header()
 
 
-## The index of the step on screen, -1 before the first one.
 func current_step() -> int:
 	return _step
 
@@ -93,7 +96,7 @@ func _complete_step() -> void:
 
 func _show_next_step() -> void:
 	if GameState.tutorial_done:
-		return  # The courtyard was cleared before the first card came up.
+		return
 	_step += 1
 	if _step >= STEPS.size():
 		_finish()
@@ -136,7 +139,6 @@ func _set_icons(icons: Control) -> void:
 	_icons.visible = icons != null
 	if icons:
 		_icons.add_child(icons)
-	# The card keeps its largest size otherwise; let it fit the new content.
 	_card.reset_size.call_deferred()
 
 
@@ -153,3 +155,4 @@ func _restart_tween() -> void:
 	if _tween:
 		_tween.kill()
 	_tween = create_tween()
+

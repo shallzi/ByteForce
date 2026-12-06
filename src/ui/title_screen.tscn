@@ -1,41 +1,33 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://src/ui/title_screen.gd" id="1_title"]
-[ext_resource type="Texture2D" path="res://icon.svg" id="2_icon"]
+[ext_resource type="Script" path="res://src/ui/menu/menu_backdrop.gd" id="2_backdrop"]
+[ext_resource type="Shader" path="res://src/ui/menu/menu_shade.gdshader" id="3_shade"]
+[ext_resource type="Shader" path="res://src/ui/menu/menu_logo.gdshader" id="4_logo"]
+[ext_resource type="Script" path="res://src/ui/menu/glow_button.gd" id="5_button"]
 
-[sub_resource type="Gradient" id="Gradient_sky"]
-offsets = PackedFloat32Array(0, 0.55, 1)
-colors = PackedColorArray(0.03, 0.05, 0.15, 1, 0.11, 0.18, 0.4, 1, 0.42, 0.52, 0.78, 1)
+[sub_resource type="ShaderMaterial" id="Material_shade"]
+shader = ExtResource("3_shade")
+shader_parameter/left_amount = 1.0
+shader_parameter/right_amount = 0.0
+shader_parameter/aspect = 1.777
+shader_parameter/tint = Color(0.01, 0.015, 0.06, 1)
 
-[sub_resource type="GradientTexture2D" id="Texture_sky"]
-gradient = SubResource("Gradient_sky")
-fill_to = Vector2(0, 1)
+[sub_resource type="ShaderMaterial" id="Material_logo_top"]
+shader = ExtResource("4_logo")
+shader_parameter/top_color = Color(1, 0.97, 0.78, 1)
+shader_parameter/bottom_color = Color(0.98, 0.6, 0.18, 1)
+shader_parameter/box_size = Vector2(500, 100)
+shader_parameter/glint_period = 5.5
+shader_parameter/glint_offset = 0.0
 
-[sub_resource type="Gradient" id="Gradient_flake"]
-colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 0)
-
-[sub_resource type="GradientTexture2D" id="Texture_flake"]
-gradient = SubResource("Gradient_flake")
-width = 16
-height = 16
-fill = 1
-fill_from = Vector2(0.5, 0.5)
-fill_to = Vector2(1, 0.5)
-
-[sub_resource type="LabelSettings" id="Text_title"]
-font_size = 66
-font_color = Color(1, 0.88, 0.5, 1)
-outline_size = 18
-outline_color = Color(0.36, 0.05, 0.1, 1)
-shadow_size = 10
-shadow_color = Color(0, 0, 0, 0.35)
-shadow_offset = Vector2(0, 6)
-
-[sub_resource type="LabelSettings" id="Text_tagline"]
-font_size = 22
-font_color = Color(0.88, 0.92, 1, 1)
-outline_size = 6
-outline_color = Color(0.04, 0.06, 0.14, 1)
+[sub_resource type="ShaderMaterial" id="Material_logo_bottom"]
+shader = ExtResource("4_logo")
+shader_parameter/top_color = Color(1, 1, 1, 1)
+shader_parameter/bottom_color = Color(0.55, 0.82, 1, 1)
+shader_parameter/box_size = Vector2(500, 50)
+shader_parameter/glint_period = 5.5
+shader_parameter/glint_offset = -0.35
 
 [node name="TitleScreen" type="Control"]
 layout_mode = 3
@@ -46,7 +38,11 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_title")
 
-[node name="Sky" type="TextureRect" parent="."]
+[node name="Backdrop" type="Node3D" parent="."]
+script = ExtResource("2_backdrop")
+
+[node name="Shade" type="ColorRect" parent="."]
+material = SubResource("Material_shade")
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -54,141 +50,194 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-texture = SubResource("Texture_sky")
-expand_mode = 1
 
-[node name="Snow" type="CPUParticles2D" parent="."]
-position = Vector2(640, -24)
-amount = 180
-lifetime = 14.0
-preprocess = 14.0
-texture = SubResource("Texture_flake")
-emission_shape = 3
-emission_rect_extents = Vector2(760, 1)
-direction = Vector2(0.15, 1)
-spread = 20.0
-gravity = Vector2(3, 5)
-initial_velocity_min = 22.0
-initial_velocity_max = 55.0
-scale_amount_min = 0.2
-scale_amount_max = 0.6
-color = Color(1, 1, 1, 0.8)
-
-[node name="Hills" type="Control" parent="."]
+[node name="Main" type="Control" parent="."]
 layout_mode = 1
-anchors_preset = 12
-anchor_top = 1.0
+anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 0
-mouse_filter = 2
-
-[node name="Far" type="Polygon2D" parent="Hills"]
-color = Color(0.62, 0.7, 0.88, 1)
-polygon = PackedVector2Array(-100, -90, 160, -150, 420, -105, 700, -170, 980, -110, 1250, -160, 1550, -100, 1900, -150, 2300, -95, 2700, -140, 2700, 10, -100, 10)
-
-[node name="Near" type="Polygon2D" parent="Hills"]
-color = Color(0.86, 0.9, 0.98, 1)
-polygon = PackedVector2Array(-100, -45, 260, -85, 560, -55, 900, -95, 1240, -50, 1600, -80, 2000, -45, 2700, -75, 2700, 10, -100, 10)
-
-[node name="Center" type="VBoxContainer" parent="."]
-layout_mode = 1
-anchors_preset = 8
-anchor_left = 0.5
-anchor_top = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.5
-offset_left = -420.0
-offset_top = -310.0
-offset_right = 420.0
-offset_bottom = 250.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_constants/separation = 12
+mouse_filter = 2
+
+[node name="Column" type="VBoxContainer" parent="Main"]
+layout_mode = 1
+anchors_preset = 4
+anchor_top = 0.5
+anchor_bottom = 0.5
+offset_left = 72.0
+offset_top = -345.0
+offset_right = 572.0
+offset_bottom = 345.0
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/separation = 8
 alignment = 1
 
-[node name="Icon" type="TextureRect" parent="Center"]
-custom_minimum_size = Vector2(0, 112)
+[node name="LogoTop" type="Label" parent="Main/Column"]
+unique_name_in_owner = true
+material = SubResource("Material_logo_top")
 layout_mode = 2
-texture = ExtResource("2_icon")
-expand_mode = 1
-stretch_mode = 5
-
-[node name="Title" type="Label" parent="Center"]
+auto_translate_mode = 2
 theme_type_variation = &"TitleLabel"
-layout_mode = 2
-text = "GAME_TITLE"
-label_settings = SubResource("Text_title")
-horizontal_alignment = 1
+theme_override_colors/font_color = Color(1, 0.9, 0.6, 1)
+theme_override_colors/font_outline_color = Color(0.32, 0.04, 0.1, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0.05, 0.45)
+theme_override_constants/outline_size = 20
+theme_override_constants/shadow_offset_y = 7
+theme_override_constants/shadow_offset_x = 0
+theme_override_constants/shadow_outline_size = 22
+theme_override_font_sizes/font_size = 78
+text = "Щелкунчик"
 
-[node name="Tagline" type="Label" parent="Center"]
-theme_type_variation = &"StoryLabel"
+[node name="LogoBottom" type="Label" parent="Main/Column"]
+unique_name_in_owner = true
+material = SubResource("Material_logo_bottom")
 layout_mode = 2
+auto_translate_mode = 2
+theme_type_variation = &"SubtitleLabel"
+theme_override_colors/font_color = Color(0.88, 0.95, 1, 1)
+theme_override_colors/font_outline_color = Color(0.05, 0.1, 0.32, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0.05, 0.4)
+theme_override_constants/outline_size = 12
+theme_override_constants/shadow_offset_y = 4
+theme_override_constants/shadow_offset_x = 0
+theme_override_constants/shadow_outline_size = 14
+theme_override_font_sizes/font_size = 40
+text = "Ледяной вальс"
+
+[node name="Tagline" type="Label" parent="Main/Column"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(470, 0)
+layout_mode = 2
+size_flags_horizontal = 0
+theme_type_variation = &"StoryLabel"
+theme_override_colors/font_color = Color(0.86, 0.91, 1, 1)
+theme_override_font_sizes/font_size = 18
 text = "TITLE_TAGLINE"
-label_settings = SubResource("Text_tagline")
-horizontal_alignment = 1
 autowrap_mode = 3
 
-[node name="Gap" type="Control" parent="Center"]
-custom_minimum_size = Vector2(0, 14)
+[node name="Gap" type="Control" parent="Main/Column"]
+custom_minimum_size = Vector2(0, 10)
 layout_mode = 2
+mouse_filter = 2
 
-[node name="Play" type="Button" parent="Center"]
+[node name="Play" type="Button" parent="Main/Column"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(320, 0)
+custom_minimum_size = Vector2(380, 74)
 layout_mode = 2
-size_flags_horizontal = 4
-theme_override_font_sizes/font_size = 34
+size_flags_horizontal = 0
 text = "MENU_PLAY"
+script = ExtResource("5_button")
+primary = true
 
-[node name="Quit" type="Button" parent="Center"]
+[node name="ContinueRow" type="HBoxContainer" parent="Main/Column"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(320, 0)
 layout_mode = 2
-size_flags_horizontal = 4
+theme_override_constants/separation = 16
+
+[node name="Continue" type="Button" parent="Main/Column/ContinueRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(320, 52)
+layout_mode = 2
+text = "MENU_CONTINUE"
+script = ExtResource("5_button")
+
+[node name="ContinueInfo" type="Label" parent="Main/Column/ContinueRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 4
+auto_translate_mode = 2
+theme_override_colors/font_color = Color(1, 0.86, 0.55, 1)
+theme_override_font_sizes/font_size = 17
+
+[node name="Settings" type="Button" parent="Main/Column"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(320, 52)
+layout_mode = 2
+size_flags_horizontal = 0
+text = "MENU_SETTINGS"
+script = ExtResource("5_button")
+
+[node name="Intro" type="Button" parent="Main/Column"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(320, 52)
+layout_mode = 2
+size_flags_horizontal = 0
+text = "MENU_INTRO"
+script = ExtResource("5_button")
+
+[node name="Presentation" type="Button" parent="Main/Column"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(320, 52)
+layout_mode = 2
+size_flags_horizontal = 0
+text = "MENU_PRESENTATION"
+script = ExtResource("5_button")
+
+[node name="Credits" type="Button" parent="Main/Column"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(320, 52)
+layout_mode = 2
+size_flags_horizontal = 0
+text = "MENU_CREDITS"
+script = ExtResource("5_button")
+
+[node name="Quit" type="Button" parent="Main/Column"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(320, 52)
+layout_mode = 2
+size_flags_horizontal = 0
 text = "MENU_QUIT"
+script = ExtResource("5_button")
 
-[node name="Best" type="Label" parent="Center"]
+[node name="Best" type="Label" parent="Main/Column"]
 unique_name_in_owner = true
 layout_mode = 2
+theme_override_colors/font_color = Color(0.8, 0.86, 1, 1)
+theme_override_font_sizes/font_size = 17
 text = "MENU_NO_RECORD"
-label_settings = SubResource("Text_tagline")
-horizontal_alignment = 1
 
-[node name="Languages" type="HBoxContainer" parent="."]
+[node name="Footer" type="PanelContainer" parent="Main"]
 unique_name_in_owner = true
 layout_mode = 1
-anchors_preset = 1
+anchors_preset = 3
 anchor_left = 1.0
-anchor_right = 1.0
-offset_left = -460.0
-offset_top = 20.0
-offset_right = -20.0
-offset_bottom = 64.0
-grow_horizontal = 0
-theme_override_constants/separation = 10
-alignment = 2
-
-[node name="Footer" type="PanelContainer" parent="."]
-layout_mode = 1
-anchors_preset = 12
 anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = 40.0
-offset_top = -76.0
-offset_right = -40.0
-offset_bottom = -14.0
-grow_horizontal = 2
+offset_left = -640.0
+offset_top = -62.0
+offset_right = -24.0
+offset_bottom = -16.0
+grow_horizontal = 0
 grow_vertical = 0
 mouse_filter = 2
 theme_type_variation = &"HintPanel"
 
-[node name="Controls" type="HFlowContainer" parent="Footer"]
+[node name="Controls" type="HFlowContainer" parent="Main/Footer"]
 unique_name_in_owner = true
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/h_separation = 30
-theme_override_constants/v_separation = 8
+theme_override_constants/h_separation = 22
+theme_override_constants/v_separation = 6
 alignment = 1
+
+[node name="Panels" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Fade" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.005, 0.008, 0.03, 1)

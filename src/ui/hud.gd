@@ -1,63 +1,73 @@
 extends CanvasLayer
-## In-game HUD: style rank, score, mandarins (health), current goal, zone
-## banners and the boss health bar.
-## Texts are translation keys; Labels translate them automatically.
 
 const BANNER_TIME := 2.2
 const BANNER_TIME_WITH_GOAL := 3.2
-const MANDARIN_COLOR := Color(1.0, 0.55, 0.1)
-const MANDARIN_LEAF_COLOR := Color(0.3, 0.6, 0.2)
-const MANDARIN_LOST_MODULATE := Color(0.35, 0.35, 0.4, 0.6)
 
 var _player: Player
 var _zone: Zone
 var _banner_tween: Tween
+var _shown := 1.0
+var _reveal_tween: Tween
 
-@onready var _mandarins: HBoxContainer = $TopLeft/Mandarins
-@onready var _score_value: Label = $TopLeft/ScoreRow/Value
-@onready var _style_panel: Control = $StylePanel
-@onready var _rank_letter: Label = $StylePanel/RankLetter
-@onready var _rank_name: Label = $StylePanel/RankName
-@onready var _style_bar: ProgressBar = $StylePanel/StyleBar
-@onready var _combo_bar: ProgressBar = $StylePanel/ComboBar
+@onready var _health: HealthBar = $TopLeft/Health
 @onready var _goal: Label = $Goal
-@onready var _mount_prompt: Label = $MountPrompt
+@onready var _mount_prompt: HBoxContainer = $MountPrompt
 @onready var _banner: Control = $Banner
 @onready var _banner_title: Label = $Banner/Title
 @onready var _banner_goal: Label = $Banner/Goal
 @onready var _boss_bar: Control = $BossBar
 @onready var _boss_health: ProgressBar = $BossBar/Health
 @onready var _debug: Label = $Debug
+@onready var _prompt_text: Label = $MountPrompt/Text
+var _boss: MouseEnemy
 
 
 func _ready() -> void:
-	StyleMeter.rank_changed.connect(_on_rank_changed)
-	GameState.score_changed.connect(_on_score_changed)
 	Events.player_health_changed.connect(_on_health_changed)
 	Events.zone_entered.connect(_on_zone_entered)
 	Events.zone_cleared.connect(_on_zone_cleared)
 	Events.boss_spawned.connect(_on_boss_spawned)
+	Events.floor_entered.connect(func(_floor: int, title_key: String) -> void: _show_banner(title_key, title_key + "_HINT"))
 	_banner.modulate.a = 0.0
 	_boss_bar.hide()
 	_mount_prompt.hide()
-	_debug.hide()
-	_on_score_changed(GameState.score)
-	_refresh_rank()
+	var mount_keys := ActionPrompt.create(&"mount")
+	_mount_prompt.add_child(mount_keys)
+	_mount_prompt.move_child(mount_keys, 0)
+	_debug.visible = Settings.show_fps
+	Settings.changed.connect(_on_settings_changed)
+	$TopLeft.add_child(PlayerGauges.new())
+	var counter := ComboCounter.new()
+	counter.name = "ComboCounter"
+	counter.anchor_left = 1.0
+	counter.anchor_right = 1.0
+	counter.offset_left = -330.0
+	counter.offset_right = -14.0
+	counter.offset_top = 228.0
+	counter.offset_bottom = 300.0
+	add_child(counter)
+	Events.player_action.connect(_on_player_action)
 
 
-func _process(delta: float) -> void:
-	# The style panel only shows up once the player starts doing something.
-	var target_alpha := 1.0 if StyleMeter.value > 0.0 else 0.0
-	_style_panel.modulate.a = lerpf(_style_panel.modulate.a, target_alpha, 1.0 - exp(-10.0 * delta))
-	_style_bar.value = StyleMeter.rank_progress()
-	_combo_bar.value = StyleMeter.combo_ratio()
-
+func _process(_delta: float) -> void:
 	if not is_instance_valid(_player):
 		_player = get_tree().get_first_node_in_group(&"player") as Player
-	_mount_prompt.visible = _player != null and _player.can_mount_now()
+	var interactable := _player.interactable_now() if _player else null
+	var ride_first := _player != null and not is_instance_valid(_player.held_item) and _player.can_mount_now()
+	if interactable and not ride_first:
+		_prompt_text.text = interactable.prompt_key()
+	elif _player and is_instance_valid(_player.held_item):
+		_prompt_text.text = "PROMPT_THROW_NUT"
+	else:
+		_prompt_text.text = "PROMPT_MOUNT"
+	_mount_prompt.visible = _player != null and (interactable != null or _player.can_mount_now())
 	_update_goal()
 	if _debug.visible:
 		_update_debug()
+
+
+func _on_settings_changed() -> void:
+	_debug.visible = Settings.show_fps
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -65,36 +75,10 @@ func _unhandled_input(event: InputEvent) -> void:
 		_debug.visible = not _debug.visible
 
 
-func _on_rank_changed(new_rank: int, old_rank: int) -> void:
-	_refresh_rank()
-	if new_rank > old_rank:
-		Audio.play(&"rank_up", 0.0)
-		_rank_letter.pivot_offset = _rank_letter.size * 0.5
-		_rank_letter.scale = Vector2.ONE * 1.6
-		create_tween().tween_property(_rank_letter, "scale", Vector2.ONE, 0.25) \
-			.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-
-
-func _refresh_rank() -> void:
-	_rank_letter.text = StyleMeter.rank_letter()
-	_rank_letter.modulate = UiPalette.rank_color(StyleMeter.rank)
-	_rank_name.text = StyleMeter.rank_name_key()
-
-
-func _on_score_changed(score: int) -> void:
-	_score_value.text = str(score)
-
-
 func _on_health_changed(current: int, maximum: int) -> void:
-	while _mandarins.get_child_count() < maximum:
-		_mandarins.add_child(_make_mandarin())
-	for i in _mandarins.get_child_count():
-		var icon := _mandarins.get_child(i) as Control
-		icon.visible = i < maximum
-		icon.modulate = Color.WHITE if i < current else MANDARIN_LOST_MODULATE
+	_health.set_health(current, maximum)
 
 
-## "Tree Hall · Wave 2/3" while a zone is being fought.
 func _update_goal() -> void:
 	if _zone == null or not _zone.is_active:
 		return
@@ -111,18 +95,32 @@ func _on_zone_entered(zone: Node3D) -> void:
 func _on_zone_cleared(cleared_zone: Node3D) -> void:
 	_zone = null
 	if (cleared_zone as Zone).exit_gate == null:
-		return  # The last zone: the results screen takes it from here.
+		return
 	_goal.text = "HUD_GOAL_NEXT"
 	_show_banner("ZONE_CLEARED")
 
 
 func _on_boss_spawned(boss: Node3D) -> void:
 	var king := boss as MouseEnemy
+	_boss = king
 	_boss_health.max_value = king.max_health
 	_boss_health.value = king.max_health
 	king.health_changed.connect(_on_boss_health_changed)
+	if king.has_signal(&"phase_changed"):
+		king.connect(&"phase_changed", _on_boss_phase_changed)
 	_boss_bar.show()
 	_show_banner("BOSS_NAME")
+
+
+func _on_boss_phase_changed(phase: int) -> void:
+	_show_banner("BOSS_PHASE_%d" % phase, "BOSS_PHASE_%d_HINT" % phase)
+
+
+func _on_player_action(action: StringName) -> void:
+	if action == &"perfect_dodge":
+		var badge := $StyleBadge
+		if badge.has_method(&"_flash_edges"):
+			badge.call(&"_flash_edges", Color(0.95, 0.98, 1.0, 1.0), 0.85, 0.5)
 
 
 func _on_boss_health_changed(current: int, maximum: int) -> void:
@@ -134,8 +132,26 @@ func _on_boss_health_changed(current: int, maximum: int) -> void:
 		tween.tween_callback(_boss_bar.hide)
 
 
-## Big text in the middle of the screen that fades in, stays, fades out.
-## The optional goal line goes under it.
+func conceal() -> void:
+	if _reveal_tween:
+		_reveal_tween.kill()
+	_set_shown(0.0)
+
+
+func reveal(duration := 0.8) -> void:
+	if _reveal_tween:
+		_reveal_tween.kill()
+	_reveal_tween = create_tween()
+	_reveal_tween.tween_method(_set_shown, _shown, 1.0, duration).set_trans(Tween.TRANS_SINE)
+
+
+func _set_shown(value: float) -> void:
+	_shown = value
+	for node: CanvasItem in [$TopLeft, _goal, _mount_prompt, get_node_or_null(^"ComboCounter")]:
+		if node:
+			node.modulate.a = value
+
+
 func _show_banner(title_key: String, goal_key := "") -> void:
 	_banner_title.text = title_key
 	_banner_goal.text = goal_key
@@ -148,25 +164,12 @@ func _show_banner(title_key: String, goal_key := "") -> void:
 	_banner_tween.tween_property(_banner, "modulate:a", 0.0, 0.6)
 
 
-## A round orange icon with a green "leaf" on top. Placeholder until the
-## real mandarin sprite is drawn.
-func _make_mandarin() -> Panel:
-	var style := StyleBoxFlat.new()
-	style.bg_color = MANDARIN_COLOR
-	style.set_corner_radius_all(13)
-	style.border_color = MANDARIN_LEAF_COLOR
-	style.border_width_top = 4
-	var icon := Panel.new()
-	icon.custom_minimum_size = Vector2(26, 26)
-	icon.add_theme_stylebox_override(&"panel", style)
-	return icon
-
-
 func _update_debug() -> void:
 	var lines := PackedStringArray()
 	lines.append("FPS: %d" % Engine.get_frames_per_second())
 	if _player:
 		lines.append("%s · %.1f m/s" % [tr(_player.current_surface().display_name), _player.planar_speed()])
-	lines.append("Style: %.0f  ×%.1f" % [StyleMeter.value, GameState.score_multiplier()])
+	lines.append("Style: %.0f  ×%.1f" % [StyleMeter.value, StyleMeter.reward_multiplier()])
 	lines.append("F2 — language: %s" % Settings.language)
 	_debug.text = "\n".join(lines)
+
