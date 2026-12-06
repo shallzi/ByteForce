@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, user-scalable=no, initial-scale=1.0">
+<title>$GODOT_PROJECT_NAME</title>
+<style>
+html, body, #canvas {
+	margin: 0;
+	padding: 0;
+	border: 0;
+}
+
+body {
+	color: #f6ecd2;
+	background-color: #0b1230;
+	overflow: hidden;
+	touch-action: none;
+}
+
+#canvas {
+	display: block;
+}
+
+#canvas:focus {
+	outline: none;
+}
+
+#status {
+	position: absolute;
+	inset: 0;
+	display: flex;
+	flex-direction: column;
+	justify-content: center;
+	align-items: center;
+	background: radial-gradient(ellipse at 50% 40%, #1d2a5e 0%, #0b1230 70%);
+	font-family: Georgia, 'Times New Roman', serif;
+	z-index: 1;
+}
+
+#status-splash {
+	position: absolute;
+	top: 10%;
+	left: 50%;
+	transform: translateX(-50%);
+	max-width: 80vw;
+	max-height: 58vh;
+	object-fit: contain;
+	filter: drop-shadow(0 12px 30px rgba(0, 0, 0, 0.6));
+	pointer-events: none;
+}
+
+#status-splash.show-image--false {
+	display: none;
+}
+
+#status-bottom {
+	position: absolute;
+	left: 0;
+	right: 0;
+	bottom: 9%;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 1rem;
+}
+
+#status-progress {
+	width: min(50vw, 420px);
+	height: 10px;
+	border-radius: 5px;
+	overflow: hidden;
+	background: rgba(255, 255, 255, 0.12);
+	border: 1px solid rgba(242, 193, 78, 0.55);
+}
+
+#status-progress-bar {
+	width: 0%;
+	height: 100%;
+	background: linear-gradient(90deg, #c8902c, #f2c14e);
+	transition: width 0.2s ease-out;
+}
+
+#status-progress-bar.indeterminate {
+	width: 30%;
+	animation: slide 1.2s ease-in-out infinite alternate;
+}
+
+@keyframes slide {
+	from { margin-left: 0%; }
+	to { margin-left: 70%; }
+}
+
+#status-play {
+	display: none;
+	cursor: pointer;
+	padding: 0.9rem 2.8rem;
+	font-family: inherit;
+	font-size: clamp(1.2rem, 2.6vw, 1.9rem);
+	letter-spacing: 0.06em;
+	color: #2a1606;
+	background: linear-gradient(180deg, #ffe39a 0%, #f2c14e 55%, #c8902c 100%);
+	border: 2px solid #fff3c9;
+	border-radius: 999px;
+	box-shadow: 0 0 0 4px rgba(242, 193, 78, 0.25), 0 10px 30px rgba(0, 0, 0, 0.5);
+	animation: pulse 1.6s ease-in-out infinite;
+}
+
+#status-play:hover, #status-play:focus-visible {
+	outline: none;
+	filter: brightness(1.08);
+}
+
+@keyframes pulse {
+	0%, 100% { transform: scale(1); }
+	50% { transform: scale(1.05); }
+}
+
+#status-notice {
+	display: none;
+	max-width: 36rem;
+	margin: 0 2rem;
+	padding: 1rem;
+	text-align: center;
+	line-height: 1.35;
+	color: #f6ecd2;
+	background-color: #5b2333;
+	border: 1px solid #c0485f;
+	border-radius: 0.5rem;
+	font-family: Arial, sans-serif;
+	z-index: 2;
+}
+</style>
+$GODOT_HEAD_INCLUDE
+</head>
+<body>
+<canvas id="canvas">HTML5 canvas appears to be unsupported in the current browser.</canvas>
+<noscript>JavaScript is required.</noscript>
+
+<div id="status">
+	<img id="status-splash" class="$GODOT_SPLASH_CLASSES" src="$GODOT_SPLASH" alt="">
+	<div id="status-notice"></div>
+	<div id="status-bottom">
+		<div id="status-progress"><div id="status-progress-bar" class="indeterminate"></div></div>
+		<button id="status-play" type="button"></button>
+	</div>
+</div>
+
+<script src="$GODOT_URL"></script>
+<script>
+const GODOT_CONFIG = $GODOT_CONFIG;
+const GODOT_THREADS_ENABLED = $GODOT_THREADS_ENABLED;
+
+(function () {
+	const TEXTS = {
+		ru: 'Играть',
+		kk: 'Ойнау',
+		en: 'Play',
+	};
+	const lang = (navigator.language || 'en').slice(0, 2).toLowerCase();
+	const text = TEXTS[lang] || TEXTS.en;
+
+	const overlay = document.getElementById('status');
+	const progress = document.getElementById('status-progress');
+	const bar = document.getElementById('status-progress-bar');
+	const play = document.getElementById('status-play');
+	const notice = document.getElementById('status-notice');
+	play.textContent = text;
+
+	function showNotice(err) {
+		console.error(err);
+		const message = err instanceof Error ? err.message : (typeof err === 'string' ? err : 'An unknown error occurred.');
+		notice.textContent = '';
+		message.split('\n').forEach((line) => {
+			notice.appendChild(document.createTextNode(line));
+			notice.appendChild(document.createElement('br'));
+		});
+		notice.style.display = 'block';
+		progress.style.display = 'none';
+		play.style.display = 'none';
+	}
+
+	function onProgress(current, total) {
+		if (current > 0 && total > 0) {
+			bar.classList.remove('indeterminate');
+			bar.style.width = Math.min(100, (current / total) * 100) + '%';
+		} else {
+			bar.classList.add('indeterminate');
+		}
+	}
+
+	const missing = Engine.getMissingFeatures({ threads: GODOT_THREADS_ENABLED });
+	if (missing.length !== 0) {
+		showNotice('The following features required to run this game in the browser are missing:\n' + missing.join('\n'));
+		return;
+	}
+
+	const engine = new Engine(Object.assign({}, GODOT_CONFIG, { onProgress: onProgress }));
+	const exe = GODOT_CONFIG.executable;
+	const pack = GODOT_CONFIG.mainPack || (exe + '.pck');
+	let started = false;
+
+	function unlockAudio() {
+		const Context = window.AudioContext || window.webkitAudioContext;
+		if (!Context) {
+			return;
+		}
+		try {
+			const ctx = new Context();
+			const source = ctx.createBufferSource();
+			source.buffer = ctx.createBuffer(1, 1, 22050);
+			source.connect(ctx.destination);
+			source.start(0);
+			ctx.resume().finally(() => setTimeout(() => ctx.close(), 200));
+		} catch (e) {
+			console.warn(e);
+		}
+	}
+
+	function start() {
+		if (started) {
+			return;
+		}
+		started = true;
+		unlockAudio();
+		document.removeEventListener('keydown', onKey);
+		play.disabled = true;
+		engine.start({ args: ['--main-pack', pack].concat(GODOT_CONFIG.args || []) }).then(() => {
+			overlay.remove();
+		}, showNotice);
+	}
+
+	function onKey(event) {
+		if (event.key === 'Enter' || event.key === ' ') {
+			event.preventDefault();
+			start();
+		}
+	}
+
+	Promise.all([engine.init(exe), engine.preloadFile(pack, pack)]).then(() => {
+		progress.style.display = 'none';
+		play.style.display = 'block';
+		play.addEventListener('click', start);
+		document.addEventListener('keydown', onKey);
+		play.focus();
+	}, showNotice);
+}());
+</script>
+</body>
+</html>

@@ -1,14 +1,3 @@
-"""Writes assets/textures/paint_noise.png: the one texture all the shaders share.
-
-256x256 RGBA, every channel tiles seamlessly:
-  R  painterly brush noise (domain-warped fBm): colour variation, wobbly toon bands
-  G  stretched stroke noise: snow strokes, sheen streaks on ice
-  B  cellular edge distance (F2 - F1): ice cracks where it is close to 0
-  A  sparse sparkle dots: glints on snow and ice
-
-Pure standard library, deterministic (fixed seed). Our own work, CC0.
-Usage: python3 tools/make_textures.py [out.png]
-"""
 import math
 import random
 import struct
@@ -25,7 +14,6 @@ def smooth(t):
 
 
 def value_noise(period_x, period_y, seed):
-    """Tileable value noise with `period` lattice cells across the texture."""
     rng = random.Random(seed)
     grid = [[rng.random() for _ in range(period_x)] for _ in range(period_y)]
 
@@ -50,7 +38,6 @@ def fbm(periods, seed):
 
 
 def normalize(values, low_pct=0.02, high_pct=0.98):
-    """Stretch so the 2nd..98th percentile spans 0..1: shader thresholds stay meaningful."""
     ordered = sorted(values)
     lo = ordered[int(len(ordered) * low_pct)]
     hi = ordered[int(len(ordered) * high_pct)]
@@ -95,7 +82,6 @@ def crack_channel(cells=7):
                 for ox in (-1, 0, 1):
                     gx, gy = cx + ox, cy + oy
                     px, py = points[gy % cells][gx % cells]
-                    # Shift wrapped neighbours so distances are seamless across edges.
                     px += (gx - gx % cells) * size
                     py += (gy - gy % cells) * size
                     d = math.hypot(px - x, py - y)
@@ -122,7 +108,7 @@ def sparkle_channel(count=900):
 def write_png(path, channels):
     rows = []
     for y in range(N):
-        row = bytearray([0])  # filter: none
+        row = bytearray([0])
         for x in range(N):
             i = y * N + x
             row.extend(int(round(c[i] * 255)) for c in channels)
@@ -149,3 +135,4 @@ def main():
 
 if __name__ == "__main__":
     main()
+

@@ -1,10 +1,13 @@
 class_name Pickup
 extends Area3D
-## A treat from a smashed present: a mandarin or a baursak. Heals the
-## Nutcracker by one; it bobs and spins so it is easy to spot.
 
+enum Kind { RANDOM, MANDARIN, BAURSAK }
+
+const MANDARIN_HEAL := 6
+const BAURSAK_HEAL := 8
 const LIFETIME := 18.0
-const HEAL := 1
+
+var kind := Kind.RANDOM
 
 var _visual: Node3D
 var _time := 0.0
@@ -23,7 +26,9 @@ func _ready() -> void:
 	add_child(shape)
 	_visual = Node3D.new()
 	add_child(_visual)
-	if randf() < 0.5:
+	if kind == Kind.RANDOM:
+		kind = Kind.MANDARIN if randf() < 0.5 else Kind.BAURSAK
+	if kind == Kind.MANDARIN:
 		_build_mandarin()
 	else:
 		_build_baursaks()
@@ -31,6 +36,16 @@ func _ready() -> void:
 	_visual.scale = Vector3.ONE * 0.2
 	var tween := create_tween()
 	tween.tween_property(_visual, "scale", Vector3.ONE, 0.3).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+
+
+static func spawn(parent: Node, at: Vector3, treat_kind := Kind.RANDOM) -> Pickup:
+	if parent == null:
+		return null
+	var treat := Pickup.new()
+	treat.kind = treat_kind
+	treat.position = (parent as Node3D).to_local(at) if parent is Node3D else at
+	parent.add_child.call_deferred(treat)
+	return treat
 
 
 func _process(delta: float) -> void:
@@ -48,9 +63,10 @@ func _on_body_entered(body: Node3D) -> void:
 	if _taken or player == null or not player.is_alive():
 		return
 	_taken = true
-	player.heal(HEAL)
+	var amount := MANDARIN_HEAL if kind == Kind.MANDARIN else BAURSAK_HEAL
+	player.heal(amount)
 	Audio.play(&"pickup", 0.05)
-	Fx.callout(global_position + Vector3.UP * 1.6, "PICKUP_HEAL", Color(1.0, 0.75, 0.35), 0.7)
+	Fx.callout(global_position + Vector3.UP * 1.6, tr("PICKUP_HEAL") % amount, Color(1.0, 0.75, 0.35), 0.7)
 	queue_free()
 
 
@@ -81,3 +97,4 @@ func _build_baursaks() -> void:
 		sketch.add(puff, dough, Vector3(0.0, 0.17, 0.0), Vector3(15, 10, 0), Vector3(0.9, 0.9, 0.9))
 		mesh = sketch.build(key)
 	ModelKit.part(_visual, mesh, null)
+

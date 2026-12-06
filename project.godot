@@ -8,22 +8,31 @@
 
 config_version=5
 
+[animation]
+
+compatibility/default_parent_skeleton_in_mesh_instance_3d=true
+
 [application]
 
 config/name="Nutcracker Ice Waltz"
 config/description="Christmas hackathon game: the Nutcracker vs the Mouse King on snow and ice."
 run/main_scene="res://src/ui/title_screen.tscn"
-config/features=PackedStringArray("4.4", "GL Compatibility")
-config/icon="res://icon.svg"
+config/features=PackedStringArray("4.7", "GL Compatibility")
+boot_splash/bg_color=Color(0.043, 0.071, 0.188, 1)
+boot_splash/stretch_mode=0
+boot_splash/image="res://icon.png"
+config/icon="res://icon.png"
 
 [autoload]
 
 Events="*res://src/autoload/events.gd"
 Settings="*res://src/autoload/settings.gd"
+InputDevice="*res://src/autoload/input_device.gd"
 Typography="*res://src/autoload/typography.gd"
 Fx="*res://src/autoload/fx.gd"
 Audio="*res://src/autoload/audio.gd"
 StyleMeter="*res://src/autoload/style_meter.gd"
+StyleAudio="*res://src/audio/style_audio.gd"
 GameState="*res://src/autoload/game_state.gd"
 Waltz="*res://src/autoload/waltz.gd"
 ArtStyle="*res://src/visual/art_style.gd"
@@ -49,10 +58,6 @@ locale/translations=PackedStringArray("res://locale/translations.en.translation"
 3d_physics/layer_2="player"
 3d_physics/layer_3="enemies"
 3d_physics/layer_4="surfaces"
-
-[physics]
-
-common/physics_ticks_per_second=60
 
 [rendering]
 

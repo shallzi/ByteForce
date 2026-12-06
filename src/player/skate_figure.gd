@@ -1,14 +1,8 @@
 class_name SkateFigure
 extends Node3D
-## The figure-skating trick: the Nutcracker leaves a frosty line behind him,
-## and when it crosses itself the loop it closes freezes every mouse inside.
-## Circling a group at full speed is a real skating move: risky, readable,
-## and very different from hacking at them with the saber.
 
-## Slower than this the line fades out instead of growing.
 const MIN_SPEED := 4.5
 const POINT_SPACING := 0.4
-## The line is only this many seconds long, so a loop has to be skated briskly.
 const MAX_AGE := 2.4
 const MIN_AREA := 3.0
 const FREEZE_TIME := 3.5
@@ -16,7 +10,6 @@ const COOLDOWN := 1.2
 const WIDTH := 0.16
 const SHADER: Shader = preload("res://src/visual/shaders/frost_trail.gdshader")
 
-## (position, time) of every point of the line, oldest first.
 var _points: Array[Vector3] = []
 var _times: Array[float] = []
 var _clock := 0.0
@@ -68,7 +61,6 @@ func _add_point(point: Vector3) -> void:
 		return
 	var a := _flat(_points[count - 2])
 	var b := _flat(_points[count - 1])
-	# Newest segment against older ones, newest first: the smallest loop wins.
 	for i in range(count - 4, -1, -1):
 		var hit = Geometry2D.segment_intersects_segment(a, b, _flat(_points[i]), _flat(_points[i + 1]))
 		if hit == null:
@@ -104,13 +96,10 @@ func _close_loop(polygon: PackedVector2Array, first: int) -> void:
 		Audio.play(&"freeze", 0.05, -10.0)
 
 
-## The closed loop lights up on the ice for a moment.
 func _flash(polygon: PackedVector2Array, height: float) -> void:
 	var center := Vector2.ZERO
 	for point in polygon:
 		center += point / polygon.size()
-	# A fan from the middle: UV.y is 0 there and 1 on the line, so the rim
-	# glows brightest. Skated loops are round enough for a fan.
 	var mesh := ImmediateMesh.new()
 	mesh.surface_begin(Mesh.PRIMITIVE_TRIANGLES)
 	for i in polygon.size():
@@ -162,3 +151,4 @@ static func _area(polygon: PackedVector2Array) -> float:
 		var b := polygon[(i + 1) % polygon.size()]
 		sum += a.x * b.y - b.x * a.y
 	return sum * 0.5
+

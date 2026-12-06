@@ -1,6 +1,3 @@
-// Fake light on the ground under lamps, braziers and the fireplace: two
-// toon bands of tinted light that breathe a little. Normal blending, so it
-// reads on white snow as well as on dark floors.
 shader_type spatial;
 render_mode unshaded, blend_mix, depth_draw_never, cull_disabled, shadows_disabled, fog_disabled;
 
@@ -17,3 +14,4 @@ void fragment() {
 	ALBEDO = color.rgb;
 	ALPHA = bands * strength;
 }
+

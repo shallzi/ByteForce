@@ -1,10 +1,6 @@
 @tool
 class_name SurfaceZone
 extends Area3D
-## A rectangular patch of special ground: ice, a deep snowdrift...
-## Drop it into a level, set size and profile: the trigger shape and the
-## visual (the profile's shader: glossy ice slab, rounded drift) are
-## generated, so laying out a level stays a one-node job.
 
 @export var profile: SurfaceProfile:
 	set(value):
@@ -16,7 +12,6 @@ extends Area3D
 		size = value
 		_rebuild()
 
-## When zones overlap, the higher priority decides (e.g. a drift on top of ice).
 @export var surface_priority := 1
 
 var _shape_node: CollisionShape3D
@@ -31,7 +26,6 @@ func _ready() -> void:
 
 
 func _rebuild() -> void:
-	# Setters also run while the scene is loading, before we are in the tree.
 	if not is_inside_tree():
 		return
 	if _shape_node == null:
@@ -41,7 +35,6 @@ func _rebuild() -> void:
 		_mesh_node = MeshInstance3D.new()
 		add_child(_mesh_node)
 
-	# A tall trigger box, so feet sensors are always inside it.
 	var box := BoxShape3D.new()
 	box.size = Vector3(size.x, 2.0, size.y)
 	_shape_node.shape = box
@@ -51,7 +44,6 @@ func _rebuild() -> void:
 	var height := 0.0 if mounded else (profile.visual_height if profile else 0.04)
 	var mesh: PrimitiveMesh
 	if mounded:
-		# Enough vertices for the shader to shape a smooth drift.
 		var plane := PlaneMesh.new()
 		plane.size = size
 		plane.subdivide_width = ceili(size.x * 3.0)
@@ -63,7 +55,6 @@ func _rebuild() -> void:
 		mesh = slab
 	mesh.material = _make_material()
 	_mesh_node.mesh = mesh
-	# Lifted a bit (more for higher priority) so overlapping patches don't z-fight.
 	_mesh_node.position = Vector3(0.0, height * 0.5 + 0.005 * surface_priority, 0.0)
 
 
@@ -78,3 +69,4 @@ func _make_material() -> Material:
 	material.albedo_color = profile.color if profile else Color.MAGENTA
 	material.roughness = 0.15 if profile and profile.grip < 0.5 else 0.9
 	return material
+

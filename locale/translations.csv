@@ -1,8 +1,7 @@
 keys,en,ru,kk
 GAME_TITLE,Nutcracker: Ice Waltz,Щелкунчик: Ледяной вальс,Щелкунчик: Мұзды вальс
-HUD_SCORE,Score:,Очки:,Ұпай:
 HUD_GOAL,Break the mouse army and reach the Mouse King!,Разбей мышиное войско и доберись до Мышиного Короля!,"Тышқан әскерін жеңіп, Тышқан Патшасына жет!"
-PROMPT_MOUNT,E — jump on and ride!,E — запрыгнуть и прокатиться!,E — секіріп мін!
+PROMPT_MOUNT,jump on and ride!,запрыгнуть и прокатиться!,секіріп мін!
 SURFACE_SNOW,Snow,Снег,Қар
 SURFACE_ICE,Ice,Лёд,Мұз
 SURFACE_DRIFT,Snowdrift,Сугроб,Қар үйіндісі
@@ -19,7 +18,6 @@ MENU_QUIT,Quit,Выход,Шығу
 MENU_CONTINUE,Continue,Продолжить,Жалғастыру
 MENU_RESTART,Restart,Заново,Қайтадан
 MENU_TO_TITLE,Menu,В меню,Мәзірге
-MENU_BEST,Best: %d · style %s,Рекорд: %d · стиль %s,Рекорд: %d · стиль %s
 MENU_NO_RECORD,No record yet. Set the first one!,Рекорда пока нет. Поставь первый!,Әзірге рекорд жоқ. Алғашқысын қой!
 PAUSE_TITLE,Pause,Пауза,Үзіліс
 HUD_WAVE,Wave %d/%d,Волна %d/%d,Толқын %d/%d
@@ -35,34 +33,202 @@ RESULTS_VICTORY_TEXT,The Mouse King is defeated. Merry Christmas!,Мышиный
 RESULTS_DEFEAT,Defeat,Поражение,Жеңіліс
 RESULTS_DEFEAT_TEXT,The Mouse King wins this time…,В этот раз победил Мышиный Король…,Бұл жолы Тышқан Патшасы жеңді…
 RESULTS_STYLE,Best style,Лучший стиль,Ең үздік стиль
-RESULTS_SCORE,Score,Очки,Ұпай
-RESULTS_BEST,Best,Рекорд,Рекорд
 RESULTS_KILLS,Mice defeated,Мышей повержено,Жеңілген тышқандар
 RESULTS_TIME,Time,Время,Уақыт
 RESULTS_NEW_RECORD,New record!,Новый рекорд!,Жаңа рекорд!
 RESULTS_RETRY,Again (R),Ещё раз (R),Тағы да (R)
 TUTORIAL_HEADER,Tutorial · %d/%d,Обучение · %d/%d,Үйрену · %d/%d
 TUTORIAL_MOVE,Run. On ice you slide!,Беги. На льду заносит!,Жүгір. Мұзда тайғанайсың!
-TUTORIAL_SABER,Saber: three swings in a row make a combo,Сабля: три удара подряд — комбо,Қылыш: қатарынан үш соққы — комбо
+TUTORIAL_SABER,Saber: five swings in a row make a combo,Сабля: пять ударов подряд — комбо,Қылыш: қатарынан бес соққы — комбо
 TUTORIAL_SNOWBALL,Snowball: hit them from afar,Снежок: бей издалека,Қар кесегі: алыстан ат
 TUTORIAL_DASH,Dash: dodge right through an attack,Рывок: уклонись прямо сквозь удар,Серпін: соққының ішінен жалтар
 TUTORIAL_MOUNT,A knocked-down mouse is a sled. Jump on!,Сбитая мышь — это санки. Запрыгивай!,Құлаған тышқан — шана. Мін!
-TUTORIAL_DONE,Well done! Mix your moves: style multiplies your score.,Отлично! Чередуй приёмы: стиль умножает очки.,Керемет! Тәсілдерді алмастыр: стиль ұпайды көбейтеді.
+TUTORIAL_DONE,Well done! Mix your moves to raise your style rank.,Отлично! Чередуй приёмы — растёт ранг стиля.,Керемет! Тәсілдерді алмастыр — стиль дәрежесі өседі.
 CONTROL_MOVE,Run,Бег,Жүгіру
 CONTROL_SABER,Saber,Сабля,Қылыш
 CONTROL_SNOWBALL,Snowball,Снежок,Қар кесегі
 CONTROL_DASH,Dash,Рывок,Серпін
 CONTROL_MOUNT,Ride a fallen mouse,Оседлать упавшую мышь,Құлаған тышқанға міну
-CONTROL_DISMOUNT_SLASH,While riding: jump off with a slash,В езде: спрыгнуть с ударом,Міну кезінде: соққымен секіру
 CONTROL_LANGUAGE,Language,Язык,Тіл
 ZONE_TREE_HALL_GOAL,Knock mice onto the ice: they slide and bowl each other over!,Сбивай мышей на лёд: они катятся и сбивают друг друга!,"Тышқандарды мұзға қақ: олар сырғып, бір-бірін құлатады!"
 ZONE_THRONE_GOAL,Lure the King onto the ice: he slips there!,Заманивай Короля на лёд: там он поскальзывается!,Патшаны мұзға алдап әкел: ол онда тайғанайды!
-TUTORIAL_WALTZ,"Strike on the waltz beat — watch the ring at your feet. Three in a row: Grand Waltz!","Бей в такт вальса — следи за кольцом под ногами. Три в такт — Большой вальс!","Вальс ырғағымен соқ — аяқ астындағы шеңберді бақыла. Қатарынан үшеуі — Ұлы вальс!"
-TUTORIAL_FIGURE,"Skate a loop around the mice — they freeze solid!","Обведи мышей петлёй на коньках — они замёрзнут!","Тышқандарды коньки ізімен айналдыра сыз — олар қатып қалады!"
-CONTROL_WALTZ,"Three actions on the beat: Grand Waltz","Три действия в такт: Большой вальс","Ырғақпен үш әрекет: Ұлы вальс"
-CONTROL_FIGURE,"Skate a loop: freeze the mice inside","Петля на коньках: заморозить мышей внутри","Коньки ілмегі: ішіндегі тышқандарды қатыру"
+TUTORIAL_WALTZ,Strike on the waltz beat — watch the ring at your feet. Three saber strikes on the beat: Grand Waltz!,Бей в такт вальса — следи за кольцом под ногами. Три удара саблей в такт — Большой вальс!,Вальс ырғағымен соқ — аяқ астындағы шеңберді бақыла. Ырғақпен үш қылыш соққысы — Ұлы вальс!
+TUTORIAL_FIGURE,Skate a loop around the mice — they freeze solid!,Обведи мышей петлёй на коньках — они замёрзнут!,Тышқандарды коньки ізімен айналдыра сыз — олар қатып қалады!
+CONTROL_WALTZ,Three actions on the beat: Grand Waltz,Три действия в такт: Большой вальс,Ырғақпен үш әрекет: Ұлы вальс
+CONTROL_FIGURE,Skate a loop: freeze the mice inside,Петля на коньках: заморозить мышей внутри,Коньки ілмегі: ішіндегі тышқандарды қатыру
 CALLOUT_GRAND_WALTZ,Grand Waltz!,Большой вальс!,Ұлы вальс!
 CALLOUT_FIGURE,Ice Loop!,Ледяная петля!,Мұз ілмегі!
 CALLOUT_SHATTER,Smashed!,Вдребезги!,Күл-талқан!
 CALLOUT_TRAIN,All aboard!,Поезд идёт!,Пойыз келеді!
-PICKUP_HEAL,+1 health,+1 здоровье,+1 денсаулық
+PICKUP_HEAL,+%d health,+%d здоровья,+%d денсаулық
+TUTORIAL_JUMP,Jump: hop over attacks and strike from above,Прыжок: перепрыгивай удары и бей сверху,"Секіру: соққылардан секіріп өт, жоғарыдан соқ"
+TUTORIAL_LOCK_ON,Lock on: your hits fly at the target. Back + saber launches it!,Захват цели: удары летят в неё. Назад + сабля — подброс!,Нысанаға бекіту: соққылар соған бағытталады. Артқа + қылыш — лақтыру!
+MENU_SETTINGS,Settings,Настройки,Баптаулар
+LOADING,Loading…,Загрузка…,Жүктелуде…
+MENU_BACK,Back,Назад,Артқа
+MENU_BEST_STYLE,Record style: %s,Рекорд стиля: %s,Стиль рекорды: %s
+MENU_BEST_TIME, · best time %s, · лучшее время %s, · үздік уақыт %s
+RESULTS_RECORD_STYLE,Record style,Рекорд стиля,Стиль рекорды
+RESULTS_BEST_TIME,Best time,Лучшее время,Үздік уақыт
+SETTINGS_TAB_AUDIO,Audio,Звук,Дыбыс
+SETTINGS_TAB_GRAPHICS,Graphics,Графика,Графика
+SETTINGS_TAB_LANGUAGE,Language,Язык,Тіл
+SETTINGS_TAB_CONTROLS,Controls,Управление,Басқару
+SETTINGS_VOLUME_MASTER,Master volume,Общая громкость,Жалпы дыбыс
+SETTINGS_VOLUME_MUSIC,Music,Музыка,Музыка
+SETTINGS_VOLUME_SFX,Effects,Эффекты,Әсерлер
+SETTINGS_FULLSCREEN,Fullscreen,Полный экран,Толық экран
+SETTINGS_VSYNC,VSync,Вертикальная синхронизация,Тік синхрондау
+SETTINGS_FPS_LIMIT,FPS limit,Ограничение FPS,FPS шегі
+SETTINGS_RENDER_SCALE,3D resolution,Разрешение 3D,3D ажыратымдылығы
+SETTINGS_FPS_UNLIMITED,No limit,Без ограничения,Шексіз
+SETTINGS_SHADOWS,Shadows,Тени,Көлеңкелер
+SETTINGS_SHOW_FPS,Show FPS,Показывать FPS,FPS көрсету
+SETTINGS_LOCK_ON_MODE,Lock-on mode,Режим захвата цели,Нысанаға бекіту режимі
+SETTINGS_LOCK_TOGGLE,Press to switch,Нажатие — вкл/выкл,Басу — қосу/өшіру
+SETTINGS_LOCK_HOLD,Hold,Удерживать,Ұстап тұру
+SETTINGS_KEYBOARD,Keyboard / mouse,Клавиатура / мышь,Пернетақта / тінтуір
+SETTINGS_KEYBOARD_ALT,Alternative,Запасная,Қосалқы
+SETTINGS_GAMEPAD,Gamepad,Геймпад,Геймпад
+SETTINGS_PRESS_KEY,Press a key or mouse button… (Esc: cancel),Нажми клавишу или кнопку мыши… (Esc — отмена),Пернені не тінтуір түймесін бас… (Esc — бас тарту)
+SETTINGS_PRESS_BUTTON,Press a gamepad button… (Esc: cancel),Нажми кнопку геймпада… (Esc — отмена),Геймпад түймесін бас… (Esc — бас тарту)
+SETTINGS_RESET_BINDINGS,Reset controls,Сбросить управление,Басқаруды қалпына келтіру
+SETTINGS_SHADER_CACHE,Quick start cache,Кэш быстрого старта,Жылдам іске қосу кэші
+SETTINGS_CLEAR_CACHE,Clear (%s MB),Очистить (%s МБ),Тазалау (%s МБ)
+SETTINGS_CACHE_CLEARED,Cleared,Очищено,Тазартылды
+SETTINGS_REBIND_HINT,Click a slot to rebind. Pads are detected automatically.,"Нажми на ячейку, чтобы переназначить. Геймпад определяется сам.",Қайта тағайындау үшін ұяшықты бас. Геймпад өзі анықталады.
+ACTION_ATTACK_SABER,Attack (saber),Атака (сабля),Шабуыл (қылыш)
+ACTION_THROW_SNOWBALL,Snowball,Снежок,Қар кесегі
+ACTION_DASH,Dash,Рывок,Серпін
+ACTION_JUMP,Jump,Прыжок,Секіру
+ACTION_LOCK_ON,Lock-on,Захват цели,Нысанаға бекіту
+ACTION_MOUNT,Surf / interact,Сёрфинг / действие,Серфинг / әрекет
+ACTION_TAUNT,Taunt,Насмешка,Мазақ
+CONTROL_JUMP,Jump,Прыжок,Секіру
+CONTROL_LOCK_ON,Lock onto a target,Захват цели,Нысанаға бекіту
+CONTROL_TAUNT,Taunt near enemies: style bonus,Насмешка рядом с врагами: бонус стиля,Жау жанында мазақ: стиль бонусы
+CONTROL_COMBO,Five hits in a row: combo,Пять ударов подряд: комбо,Қатарынан бес соққы: комбо
+CONTROL_PAUSE_COMBO,"Hit, short pause, hit, hit: heavy finisher","Удар, короткая пауза, удар, удар: тяжёлый финал","Соққы, қысқа үзіліс, соққы, соққы: ауыр соңғы соққы"
+CONTROL_LAUNCHER,Back + saber: launcher (hold to fly after it),Назад + сабля: подброс (держи — взлетишь следом),Артқа + қылыш: лақтыру (ұстап тұр — артынан ұшасың)
+CONTROL_HELM_BREAKER,"In the air, back + saber: Helm Breaker",В воздухе назад + сабля: Шлемолом,Ауада артқа + қылыш: Дулыға сындырғыш
+CONTROL_SURF_ATTACK,Riding: saber spin bowls mice over,В езде: круговой удар сбивает мышей,Міну кезінде: айналма соққы тышқандарды құлатады
+CONTROL_DISMOUNT_JUMP,Riding: jump off,В езде: спрыгнуть,Міну кезінде: секіріп түсу
+CALLOUT_TAUNT,Come on!,Ну давай!,"Кел, кәне!"
+CALLOUT_HELM_BREAKER,Helm Breaker!,Шлемолом!,Дулыға сындырғыш!
+HUD_HITS,HITS,УДАРОВ,СОҚҚЫ
+PROMPT_SCOOP,scoop snowballs,набрать снежков,қар кесектерін жина
+PROMPT_NUT,crack a nut bomb,расколоть орех-бомбу,жаңғақ-бомбаны жар
+PROMPT_NUT_LABEL,Iron nuts,Железные орехи,Темір жаңғақтар
+PROMPT_THROW_NUT,throw the nut bomb!,бросить орех-бомбу!,жаңғақ-бомбаны лақтыр!
+CALLOUT_PERFECT_DODGE,Perfect dodge!,Чистый уворот!,Таза жалтару!
+CALLOUT_FROST_LUNGE,Frost Lunge!,Ледяной выпад!,Аязды ұмтылыс!
+CALLOUT_BLIZZARD,Blizzard!,Буран!,Боран!
+CALLOUT_FLURRY,Flurry!,Шквал ударов!,Соққы құйыны!
+CALLOUT_NUT_BOMB,Boom!,Бабах!,Гүрс!
+CALLOUT_CRACK,Crack!,Хрусь!,Сырт!
+CALLOUT_WALL_BROKEN,The wall is down!,Стена пробита!,Қабырға қирады!
+CALLOUT_BONG,Bong!,Бом!,Доң!
+HINT_CRACKED_WALL,Cracked wall: a nut bomb will break it,Трещина: пробей её орехом-бомбой,Жарықшақ: оны жаңғақ-бомбамен қират
+HINT_NEEDS_BOMB,Too solid — needs a bomb!,Слишком прочно — нужна бомба!,Тым берік — бомба керек!
+BOSS_ROAR,ROAR!,РРРА!,АРРР!
+BOSS_PHASE_1,The Mouse King,Мышиный Король,Тышқан Патша
+BOSS_PHASE_1_HINT,Watch his sceptre and dash at the last moment,Следи за скипетром и уворачивайся в последний миг,"Таяғын бақыла да, соңғы сәтте жалтар"
+BOSS_PHASE_2,The King is furious!,Король в ярости!,Патша ашуланды!
+BOSS_PHASE_2_HINT,"Spirals of orbs: slip through the gaps, cut them with the saber","Спирали шаров: проскальзывай в просветы, руби их саблей","Шар ирімдері: саңылаудан өт, оларды қылышпен шап"
+BOSS_PHASE_3,The King's last stand!,Последний бой Короля!,Патшаның соңғы шайқасы!
+BOSS_PHASE_3_HINT,Dash through the bullets — a perfect dodge slows time,Рывок сквозь снаряды — чистый уворот замедляет время,Оқтардың арасынан серпіл — таза жалтару уақытты баяулатады
+FLOOR_2,Floor 2 · The Pantry,Этаж 2 · Кладовая,2-қабат · Қойма
+FLOOR_2_HINT,Mind the shooters. Crack a nut into a bomb and break the cracked wall,Берегись стрелков. Расколи орех в бомбу и пробей треснувшую стену,"Атқыштардан сақтан. Жаңғақты бомбаға айналдырып, жарықшақты қабырғаны қират"
+FLOOR_3,Floor 3 · The Clock Gallery,Этаж 3 · Часовая галерея,3-қабат · Сағат галереясы
+FLOOR_3_HINT,The King's throne is beyond the pendulums,За маятниками — трон Короля,Маятниктердің ар жағында — Патшаның тағы
+ZONE_PANTRY,Pantry,Кладовая,Қойма
+ZONE_PANTRY_GOAL,Crossbowmen hide behind the shelves: close in or bat their bolts back with the saber,Арбалетчики прячутся за полками: сблизься или отбивай их болты саблей,Арбалетшілер сөрелердің артында: жақында немесе жебелерін қылышпен қайтар
+ZONE_GALLERY,Clock Gallery,Часовая галерея,Сағат галереясы
+ZONE_GALLERY_GOAL,Pendulums hit everyone: lure the mice under them,Маятники бьют всех: заманивай под них мышей,Маятниктер бәрін соғады: тышқандарды астына алдап әкел
+STATUE_PLAQUE,Miner's Glory · Karaganda,Шахтёрская слава · Караганда,Кеншілер даңқы · Қарағанды
+INTRO_TITLE_TAGLINE,A Christmas Eve tale,Рождественская история,Рождество қарсаңындағы ертегі
+CUTSCENE_SKIP,Skip,Пропустить,Өткізу
+CUTSCENE_HOLD,Hold to skip,"Удерживай, чтобы пропустить",Өткізу үшін басып тұр
+SPEAKER_NUTCRACKER,Nutcracker,Щелкунчик,Щелкунчик
+SPEAKER_KING,The Mouse King,Мышиный Король,Тышқан Патшасы
+SPEAKER_KING_LEFT,The King's left head,Левая голова Короля,Патшаның сол басы
+SPEAKER_KING_RIGHT,The King's right head,Правая голова Короля,Патшаның оң басы
+SPEAKER_MOUSE,Mouse scout,Мышь-разведчик,Барлаушы тышқан
+SPEAKER_HEAVY,Mouse brute,Мышь-громила,Алып тышқан
+INTRO_EVE,"Christmas Eve. Snow drifts softly over the palace, and the whole kingdom falls asleep waiting for a miracle.","Сочельник. Над дворцом тихо кружит снег, и всё королевство засыпает в ожидании чуда.","Рождество қарсаңы. Сарай үстінде қар ақырын түсіп, бүкіл патшалық ғажайыпты күтіп ұйқыға кетеді."
+INTRO_HALL,"In the great hall the tree is shining, a toy train runs round and round, and the presents wait for morning.","В зале сияет ёлка, игрушечный поезд бежит по кругу, а подарки ждут утра.","Залда шырша жарқырайды, ойыншық пойыз шеңбер бойымен жүгіреді, ал сыйлықтар таңды күтеді."
+INTRO_MIDNIGHT,"But at the stroke of midnight, mice came crawling out of the dark holes…",Но ровно в полночь из тёмных нор полезли мыши…,Бірақ дәл түн ортасында қараңғы індерден тышқандар шыға бастады…
+INTRO_SCOUT_CHEER,Squeak-squeak! The palace is ours! The cheese is ours! Everything is ours!,Пи-пи! Дворец наш! Сыр наш! Всё наше!,Шиқ-шиқ! Сарай біздікі! Ірімшік біздікі! Бәрі біздікі!
+INTRO_KING_ARRIVE,"Bow down! From this night on, the Mouse King rules this palace!",Склонитесь! Отныне этим дворцом правит Мышиный Король!,Иіліңдер! Бүгіннен бастап бұл сарайды Тышқан Патшасы билейді!
+INTRO_KING_LEFT,And the tree is ours now…,И ёлка теперь наша…,Шырша да енді біздікі…
+INTRO_KING_RIGHT,And all the presents! Hee-hee-hee!,И все подарки! Хи-хи-хи!,Барлық сыйлықтар да! Хи-хи-хи!
+INTRO_HEAVY_DARE,And who would dare to stop us?,А кто посмеет нам помешать?,Бізге кім кедергі жасай алады?
+INTRO_AWAKEN,"But in the snowy garden, under the old lantern, someone woke up: the one who had waited all year for this night.","А в заснеженном саду, под старым фонарём, проснулся тот, кто ждал этой ночи целый год.","Ал қарлы бақшада, ескі шамның астында, осы түнді бір жыл бойы күткен біреу оянды."
+INTRO_NUT_WAKE,Mice? In the palace? On Christmas Eve?!,Мыши? Во дворце? В Сочельник?!,Тышқандар ма? Сарайда ма? Рождество қарсаңында ма?!
+INTRO_NUT_VOW,"Not while I stand! By my saber, I'll take the palace back and save Christmas!",Не бывать этому! Клянусь саблей — я верну дворец и спасу Рождество!,"Бұлай болмайды! Қылышыммен ант етемін — сарайды қайтарып, Рождествоны құтқарамын!"
+INTRO_KING_ORDER,"The Nutcracker?! A wooden toy with a saber? Seize him! Everyone, to the garden!",Щелкунчик?! Деревяшка с саблей? Взять его! Все — в сад!,Щелкунчик пе?! Қылышты ағаш ойыншық па? Ұстаңдар оны! Барлығың бақшаға!
+INTRO_MICE_CHARGE,Charge! Squee-ee-eak!,В атаку! Пи-и-и!,Шабуылға! Шиқ-қ-қ!
+INTRO_GUIDE,"The ice is your ally: knocked-down mice slide and bowl each other over. Saber, snowballs and the rhythm of the waltz are your weapons.","Лёд — твой союзник: сбитые мыши скользят и сбивают друг друга. Сабля, снежки и ритм вальса — твоё оружие.","Мұз — сенің одақтасың: құлаған тышқандар сырғып, бір-бірін құлатады. Қылыш, қар кесектері және вальс ырғағы — сенің қаруың."
+INTRO_NUT_GO,"One-two-three, one-two-three… Shall we dance, mice?","Раз-два-три, раз-два-три… Потанцуем, мыши!","Бір-екі-үш, бір-екі-үш… Билейік, тышқандар!"
+MENU_CREDITS,About,Об игре,Ойын туралы
+MENU_INTRO,Watch the intro,Смотреть вступление,Кіріспені көру
+MENU_CONTINUE_INFO,%s · %s on the clock,%s · в пути %s,%s · жолда %s
+SETTINGS_TITLE,Settings,Настройки,Баптаулар
+SETTINGS_AUDIO,Volume,Громкость,Дыбыс деңгейі
+SETTINGS_MASTER,Overall,Общая,Жалпы
+SETTINGS_MUSIC,Music,Музыка,Музыка
+SETTINGS_SFX,Effects,Эффекты,Эффектілер
+SETTINGS_VOICE,Voices,Голоса,Дауыстар
+SETTINGS_OPTIONS,Options,Параметры,Параметрлер
+SETTINGS_MUSIC_ON,Play music,Включить музыку,Музыканы қосу
+SETTINGS_VOICE_ON,Voice-over,Озвучка,Дыбыстау
+SETTINGS_SUBTITLES,Subtitles,Субтитры,Субтитрлер
+SETTINGS_CUTSCENES,Intro cutscene before a new game,Вступительный ролик перед новой игрой,Жаңа ойын алдында кіріспе ролик
+SETTINGS_LANGUAGE,Language,Язык,Тіл
+CREDITS_TITLE,About the game,Об игре,Ойын туралы
+ABOUT_TEXT,"Christmas Eve. The Mouse King has seized the palace, and only the Nutcracker, come to life, can stop him. Fight through the snowy garden, the tree hall and the throne room: knock mice onto the ice, ride them like a snowboard and strike to the rhythm of the waltz.","Сочельник. Мышиный Король захватил дворец, и только оживший Щелкунчик может его остановить. Пройди заснеженный сад, зал с ёлкой и тронный зал: сбивай мышей на лёд, катайся на них, как на сноуборде, и бей в ритм вальса.","Рождество қарсаңы. Тышқан Патшасы сарайды басып алды, оны тек тірілген Щелкунчик тоқтата алады. Қарлы бақшадан, шыршалы залдан және тақ залынан өт: тышқандарды мұзға қақ, оларға сноуборд сияқты мін және вальс ырғағымен соқ."
+CREDITS_HEADING,Credits,Авторы,Авторлар
+CREDITS_BODY,"Game, code, 3D models, music and sounds: the Nutcracker: Ice Waltz team, for the Christmas Game Dev Hackathon
+Waltz instruments: GeneralUser GS SoundFont by S. Christian Collins, rendered in FluidSynth
+Engine: Godot Engine (MIT)
+Fonts: Philosopher, Montserrat, PT Sans, EB Garamond (SIL OFL 1.1)
+Voices: temporary text-to-speech voice-over, ready to be re-recorded with ElevenLabs","Игра, код, 3D-модели, музыка и звуки — команда «Щелкунчик: Ледяной вальс», для «Рождественского геймдев-хакатона»
+Инструменты вальса — саундфонт GeneralUser GS (S. Christian Collins), рендер в FluidSynth
+Движок — Godot Engine (MIT)
+Шрифты — Philosopher, Montserrat, PT Sans, EB Garamond (SIL OFL 1.1)
+Голоса — временная озвучка синтезом речи, готова к перезаписи через ElevenLabs","Ойын, код, 3D-модельдер, музыка мен дыбыстар — «Щелкунчик: Мұзды вальс» командасы, «Рождестволық геймдев-хакатонға»
+Вальс аспаптары — GeneralUser GS саундфонты (S. Christian Collins), FluidSynth-те рендерленген
+Қозғалтқыш — Godot Engine (MIT)
+Қаріптер — Philosopher, Montserrat, PT Sans, EB Garamond (SIL OFL 1.1)
+Дауыстар — сөйлеу синтезімен уақытша дыбыстау, ElevenLabs арқылы қайта жазуға дайын"
+CREDITS_THANKS,Merry Christmas!,С Рождеством!,Рождество құтты болсын!
+SETTINGS_POST_GRADE,Colour grading and vignette,Цветокоррекция и виньетка,Түс түзету және виньетка
+MENU_PRESENTATION,Presentation,Презентация,Презентация
+DEMO_KEYS,Tab — next part   ·   Esc — leave,Tab — дальше   ·   Esc — выход,Tab — келесі   ·   Esc — шығу
+DEMO_INTRO,Nutcracker: Ice Waltz,Щелкунчик: Ледяной вальс,Щелкунчик: Мұзды вальс
+DEMO_INTRO_TEXT,"A two-minute tour: the saber, snowballs, enemies and the Mouse King's three phases","Двухминутный тур: сабля, снежки, враги и три стадии Мышиного Короля","Екі минуттық тур: қылыш, қартоптар, жаулар және Тышқан Патшасының үш кезеңі"
+DEMO_MOVE,"Run, jump, dash","Бег, прыжок, рывок","Жүгіру, секіру, серпілу"
+DEMO_MOVE_TEXT,"In the air little wooden wings grow on his back: the higher he is, the bigger they get","В воздухе за спиной растут деревянные крылышки: чем выше, тем они больше","Ауада арқасында ағаш қанаттар өседі: неғұрлым биік болса, соғұрлым үлкен"
+DEMO_SABER,The saber: a five-hit combo,Сабля: комбо из пяти ударов,Қылыш: бес соққылық комбо
+DEMO_SABER_TEXT,The fifth blow knocks down; a pause between presses gives another finisher,Пятый удар сбивает с ног; пауза между нажатиями даёт другой финишер,Бесінші соққы құлатады; басулар арасындағы үзіліс басқа соңғы соққы береді
+DEMO_SNOW,Snowballs,Снежки,Қартоптар
+DEMO_SNOW_TEXT,"A short lob of a few metres; the splat stays on a mouse, a wall or the ground for 5 seconds","Летят по дуге на несколько метров; след на мыши, стене или земле держится 5 секунд","Бірнеше метрге доғамен ұшады; тышқандағы, қабырғадағы не жердегі ізі 5 секунд тұрады"
+DEMO_DODGE,Perfect dodge,Идеальное уклонение,Мінсіз жалтару
+DEMO_DODGE_TEXT,A dash through a blow at the last moment: time slows down and the saber grows stronger,"Рывок сквозь удар в последний миг: время замедляется, а сабля становится сильнее","Соңғы сәтте соққының арасынан серпілу: уақыт баяулайды, қылыш күшейеді"
+DEMO_AIR,Launcher and air strikes,Подброс и удары в воздухе,Лақтыру және ауадағы соққылар
+DEMO_AIR_TEXT,Back + held saber throws the mouse up and jumps after it; in the air only two strikes,Назад + зажатая сабля подбрасывает мышь и прыгает следом; в воздухе — только два удара,"Артқа + басулы қылыш тышқанды лақтырып, соңынан секіреді; ауада тек екі соққы"
+DEMO_RIDE,Riding a mouse,Катание на мыши,Тышқанмен сырғанау
+DEMO_RIDE_TEXT,"A downed mouse becomes a snowboard: ram the others, jump off with a spinning slash",Сбитая мышь становится сноубордом: тарань остальных и спрыгивай с вращающимся ударом,"Құлаған тышқан сноубордқа айналады: басқаларын соқ та, айнала шабумен секіріп түс"
+DEMO_ENEMIES,Enemies,Враги,Жаулар
+DEMO_ENEMIES_TEXT,"Scouts, shielded brutes and crossbowmen take turns and jump after him into the air","Разведчики, громилы со щитами и арбалетчики атакуют по очереди и прыгают за ним в воздух","Барлаушылар, қалқанды алыптар мен арбалетшілер кезекпен шабуылдап, оның соңынан ауаға секіреді"
+DEMO_SCOUT,Scout,Разведчик,Барлаушы
+DEMO_BRUTE,Brute,Громила,Алып
+DEMO_CROSSBOW,Crossbowman,Арбалетчик,Арбалетші
+DEMO_BOSS_1,The Mouse King · phase 1,Мышиный Король · стадия 1,Тышқан Патшасы · 1-кезең
+DEMO_BOSS_1_TEXT,"A sceptre combo, a royal rush across the hall, a slam that throws a ring of magic","Комбо скипетром, королевский рывок через зал, удар с кольцом магии","Таяқпен комбо, зал арқылы патшалық екпін, сиқыр шеңберін шашатын соққы"
+DEMO_BOSS_2,Phase 2 · the witch's ball,Стадия 2 · колдовской бал,2-кезең · сиқырлы бал
+DEMO_BOSS_2_TEXT,"Bullet hell: spirals, aimed fans and falling baubles; the saber cuts the magic","Bullet hell: спирали, прицельные веера и падающие ёлочные шары; сабля рубит магию","Bullet hell: ирімдер, бағытталған желпуіштер және құлайтын шырша шарлары; қылыш сиқырды шабады"
+DEMO_BOSS_3,Phase 3 · three crowns,Стадия 3 · три короны,3-кезең · үш тәж
+DEMO_BOSS_3_TEXT,The royal leap splashes damage all around; the King can be ridden only once,Королевский прыжок бьёт по площади; оседлать Короля можно только один раз,Патшалық секіріс айналаны түгел соғады; Патшаны тек бір рет мінуге болады
+DEMO_FINALE,Victory!,Победа!,Жеңіс!
+DEMO_FINALE_TEXT,"Thank you for watching! Three languages, keyboard and gamepad, 30+ FPS","Спасибо за внимание! Три языка, клавиатура и геймпад, 30+ FPS","Назарларыңызға рахмет! Үш тіл, пернетақта мен геймпад, 30+ FPS"

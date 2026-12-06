@@ -1,10 +1,6 @@
 class_name EnemySpawner
 extends Node3D
-## Test-arena spawner: keeps a few mice alive around the Nutcracker.
-## Spawn points are the Marker3D children. To be replaced by scripted
-## per-zone encounters once the real level is laid out.
 
-## Picked at random; list a scene several times to make it more common.
 @export var enemy_scenes: Array[PackedScene] = []
 @export var max_alive := 6
 @export var spawn_interval := 2.0
@@ -39,9 +35,8 @@ func _pick_spawn_point() -> Marker3D:
 
 func _spawn_at(at: Vector3) -> void:
 	var enemy: Node3D = enemy_scenes.pick_random().instantiate()
-	# Placed before it enters the tree: a body added at the origin first
-	# would shove whatever stands there.
 	enemy.position = get_parent().to_local(at)
 	get_parent().add_child(enemy)
 	_alive.append(enemy)
 	Fx.snow_burst(at + Vector3.UP * 0.5, 18)
+

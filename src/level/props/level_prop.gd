@@ -1,15 +1,14 @@
 @tool
 class_name LevelProp
 extends Node3D
-## Decorations and obstacles modelled in code (see ModelKit): pick a `kind`
-## and the level generator only has to place it. Each prop is baked into a
-## single mesh (ModelKit.Sketch), so a garden full of firs stays cheap;
-## flames, lights and light pools are added on top where a prop glows.
 
-enum Kind { FIR, LAMP, FENCE, FOUNTAIN, FIREPLACE, CANDY_CANE, RUG, BANNER, BRAZIER, CHEESE, MOUSE_HOLE, THRONE, GARLAND }
+enum Kind { FIR, LAMP, FENCE, FOUNTAIN, FIREPLACE, CANDY_CANE, RUG, BANNER, BRAZIER, CHEESE, MOUSE_HOLE, THRONE, GARLAND,
+	MINER_STATUE, BARREL, SACK, SHELF, CLOCK, PATH, WINDOW, CANDELABRA, WREATH }
 
 const FLAME_SHADER: Shader = preload("res://src/visual/shaders/flame.gdshader")
 const POOL_SHADER: Shader = preload("res://src/visual/shaders/light_pool.gdshader")
+const COBBLE_SHADER: Shader = preload("res://src/visual/shaders/cobble.gdshader")
+const PAINT_NOISE: Texture2D = preload("res://assets/textures/paint_noise.png")
 
 const IRON := Color(0.13, 0.14, 0.2)
 const WOOD := Color(0.5, 0.32, 0.18)
@@ -32,17 +31,33 @@ const BULBS := [Color(1.0, 0.25, 0.25), Color(1.0, 0.82, 0.3), Color(0.35, 0.6, 
 const WARM_LIGHT := Color(1.0, 0.7, 0.4)
 const FIRE_LIGHT := Color(1.0, 0.55, 0.22)
 const KING_FIRE := Color(0.55, 1.0, 0.4)
+const BRONZE := Color(0.55, 0.42, 0.28)
+const BRONZE_DARK := Color(0.36, 0.27, 0.18)
+const GRANITE := Color(0.42, 0.4, 0.44)
+const COAL := Color(0.08, 0.08, 0.1)
+const LAMP_GLOW := Color(1.0, 0.9, 0.55)
+const BURLAP := Color(0.72, 0.6, 0.42)
+const JAR_COLORS := [Color(0.85, 0.25, 0.2), Color(0.95, 0.7, 0.2), Color(0.4, 0.2, 0.5), Color(0.3, 0.6, 0.3)]
+const CLOCK_WOOD := Color(0.36, 0.2, 0.12)
+const MOON_LIGHT := Color(0.55, 0.7, 1.0)
+const NIGHT_GLASS := Color(0.15, 0.23, 0.5)
+const CANDLE_WAX := Color(0.98, 0.95, 0.86)
+const BRASS := Color(0.86, 0.65, 0.3)
+const SILVER := Color(0.78, 0.84, 0.95)
+const NAVY := Color(0.12, 0.16, 0.38)
+const CHILI := Color(0.86, 0.12, 0.08)
+const GARLIC := Color(0.95, 0.92, 0.84)
+const RAG_STRIPES := [Color(0.93, 0.88, 0.76), Color(0.72, 0.2, 0.18), Color(0.26, 0.38, 0.6), Color(0.86, 0.62, 0.24),
+	Color(0.36, 0.52, 0.34)]
 
 @export var kind := Kind.FIR:
 	set(value):
 		kind = value
 		_rebuild()
-## Small variations of the same prop (size, colours, shape).
 @export var variant := 0:
 	set(value):
 		variant = value
 		_rebuild()
-## Length along X for fences, garlands and rugs; rugs also use `depth`.
 @export var length := 3.0:
 	set(value):
 		length = value
@@ -51,8 +66,6 @@ const KING_FIRE := Color(0.55, 1.0, 0.4)
 	set(value):
 		depth = value
 		_rebuild()
-## Off for scenery far from the action (the forest outside the walls):
-## shadows are the most expensive thing on integrated graphics.
 @export var casts_shadow := true
 
 var _generated: Node3D
@@ -98,12 +111,18 @@ func _rebuild() -> void:
 		Kind.MOUSE_HOLE: _build_mouse_hole()
 		Kind.THRONE: _build_throne()
 		Kind.GARLAND: _build_garland()
+		Kind.MINER_STATUE: _build_miner_statue()
+		Kind.BARREL: _build_barrel()
+		Kind.SACK: _build_sack()
+		Kind.SHELF: _build_shelf()
+		Kind.CLOCK: _build_clock()
+		Kind.PATH: _build_path()
+		Kind.WINDOW: _build_window()
+		Kind.CANDELABRA: _build_candelabra()
+		Kind.WREATH: _build_wreath()
 	set_process(not _flicker.is_empty() and not Engine.is_editor_hint())
 
 
-# --- Outdoors -----------------------------------------------------------------
-
-## Variant 10: the decorated Christmas tree of the hall.
 func _build_fir() -> void:
 	if variant == 10:
 		_build_christmas_tree()
@@ -145,7 +164,6 @@ func _build_christmas_tree() -> void:
 				Vector2(radius * 0.5, bottom + height * 0.5), Vector2(0.0, bottom + height),
 			]), 9)
 			sketch.add(tier, ModelKit.paint(Color(0.1, 0.42, 0.3)), Vector3.ZERO, Vector3(0, i * 23.0, 0), Vector3.ONE * tree_scale)
-		# A golden garland spiralling down, baubles, and a glowing star.
 		var spiral := PackedVector3Array()
 		var radii := PackedFloat32Array()
 		for i in 61:
@@ -202,7 +220,6 @@ func _build_lamp() -> void:
 			var low := Vector3(cos(angle) * 0.17, 2.72, sin(angle) * 0.17)
 			var high := Vector3(cos(angle) * 0.24, 3.12, sin(angle) * 0.24)
 			sketch.add(ModelKit.tube("lamp_bar_%d" % i, PackedVector3Array([low, high]), PackedFloat32Array([0.018, 0.018]), 4), iron)
-		# A curly scroll under the lantern.
 		var scroll := PackedVector3Array()
 		var radii := PackedFloat32Array()
 		for i in 9:
@@ -273,8 +290,6 @@ func _build_fountain() -> void:
 		sketch.add(ModelKit.lathe("fountain_top", PackedVector2Array([
 			Vector2(0.14, 1.7), Vector2(0.1, 2.15), Vector2(0.22, 2.25), Vector2(0.18, 2.32), Vector2(0.0, 2.4),
 		]), 10), stone)
-		# The water froze mid-splash: jets arching out of the top, icicles
-		# hanging from both rims, a crystal on top.
 		for i in 8:
 			var angle := TAU * i / 8.0 + 0.3
 			var out := Vector3(cos(angle), 0.0, sin(angle))
@@ -308,9 +323,6 @@ func _build_fountain() -> void:
 	body.add_child(shape)
 
 
-# --- Tree hall ----------------------------------------------------------------
-
-## Faces +Z; its back goes against a wall.
 func _build_fireplace() -> void:
 	var key := "fireplace"
 	var mesh := ModelKit.cached(key)
@@ -350,7 +362,6 @@ func _build_fireplace() -> void:
 		var log := ModelKit.tube("fireplace_log", PackedVector3Array([Vector3(-0.55, 0, 0), Vector3(0.55, 0, 0)]), PackedFloat32Array([0.1, 0.1]), 7)
 		sketch.add(log, ModelKit.paint(WOOD_DARK), Vector3(0, 0.22, 0.3), Vector3(0, 12, 0))
 		sketch.add(log, ModelKit.paint(WOOD_DARK), Vector3(0.05, 0.32, 0.3), Vector3(0, -15, 8))
-		# Stockings on the mantel and a garland with berries.
 		var sock := ModelKit.tube("stocking", PackedVector3Array([
 			Vector3(0, 0, 0), Vector3(0, -0.3, 0), Vector3(0.03, -0.45, 0), Vector3(0.18, -0.5, 0),
 		]), PackedFloat32Array([0.09, 0.09, 0.09, 0.08]), 7)
@@ -405,20 +416,22 @@ func _build_candy_cane() -> void:
 	_solid_cylinder(0.35, 3.0, Vector3(0, 1.5, 0))
 
 
-## An oval (variant 0) or rectangular (1) rug, `length` x `depth`.
 func _build_rug() -> void:
+	if variant >= 3:
+		_build_fancy_rug()
+		return
 	var key := "rug_%d_%.1f_%.1f" % [variant, length, depth]
 	var mesh := ModelKit.cached(key)
 	if mesh == null:
 		var sketch := ModelKit.Sketch.new()
 		var colors := [Color(0.62, 0.1, 0.16), GOLD, Color(0.12, 0.34, 0.3), Color(0.7, 0.14, 0.18)]
-		if variant == 2:  # The royal runner: red with a gold border, no medallion.
+		if variant == 2:
 			colors = [Color(0.45, 0.05, 0.1), GOLD, Color(0.68, 0.08, 0.14), Color.TRANSPARENT]
 		var insets := [0.0, 0.14, 0.24, 0.0]
 		for i in 4:
 			var inset: float = insets[i]
 			var y := 0.035 + i * 0.006
-			if i == 3:  # The medallion in the middle.
+			if i == 3:
 				if variant == 2:
 					continue
 				var r := minf(length, depth) * 0.18
@@ -436,8 +449,10 @@ func _build_rug() -> void:
 	_add_mesh(mesh)
 
 
-## Hangs along X; y = 0 is where it is pinned (the top of a wall).
 func _build_garland() -> void:
+	if variant > 0:
+		_build_fancy_garland()
+		return
 	var key := "garland_%.1f" % length
 	var mesh := ModelKit.cached(key)
 	if mesh == null:
@@ -461,8 +476,6 @@ func _build_garland() -> void:
 		mesh = sketch.build(key)
 	_add_mesh(mesh)
 
-
-# --- Throne room --------------------------------------------------------------
 
 func _build_banner() -> void:
 	var key := "banner"
@@ -541,7 +554,6 @@ func _build_cheese() -> void:
 	_solid_cylinder(0.8, 1.0, Vector3(0, 0.5, 0))
 
 
-## Faces +Z, flat against a wall; two eyes glint in the dark.
 func _build_mouse_hole() -> void:
 	var key := "mouse_hole"
 	var mesh := ModelKit.cached(key)
@@ -571,7 +583,6 @@ func _build_mouse_hole() -> void:
 	_add_mesh(mesh)
 
 
-## Faces +Z.
 func _build_throne() -> void:
 	var key := "throne"
 	var mesh := ModelKit.cached(key)
@@ -620,13 +631,172 @@ func _build_throne() -> void:
 	_solid_box(Vector3(4.4, 3.0, 3.4), Vector3(0, 1.5, -0.3))
 
 
-# --- Helpers ------------------------------------------------------------------
+func _build_miner_statue() -> void:
+	var key := "miner_statue"
+	var mesh := ModelKit.cached(key)
+	if mesh == null:
+		var sketch := ModelKit.Sketch.new()
+		var granite := ModelKit.paint(GRANITE)
+		var bronze := ModelKit.paint(BRONZE, true)
+		var bronze_dark := ModelKit.paint(BRONZE_DARK, true)
+		var plinth := BoxMesh.new()
+		plinth.size = Vector3(1.6, 1.3, 1.6)
+		sketch.add(plinth, granite, Vector3(0, 0.65, 0))
+		var cap := BoxMesh.new()
+		cap.size = Vector3(1.8, 0.15, 1.8)
+		sketch.add(cap, granite, Vector3(0, 1.37, 0))
+		var plaque := BoxMesh.new()
+		plaque.size = Vector3(1.1, 0.4, 0.04)
+		sketch.add(plaque, bronze_dark, Vector3(0, 0.8, 0.82))
+		for side: float in [-1.0, 1.0]:
+			sketch.add(ModelKit.tube("miner_leg_%d" % side, PackedVector3Array([Vector3(0.18 * side, 1.45, 0), Vector3(0.22 * side, 2.2, 0)]),
+				PackedFloat32Array([0.13, 0.15]), 8), bronze_dark)
+			sketch.add(ModelKit.ellipsoid("miner_boot", Vector3(0.14, 0.1, 0.22), 8, 5), bronze_dark, Vector3(0.18 * side, 1.5, -0.05))
+		sketch.add(ModelKit.lathe("miner_coat", PackedVector2Array([
+			Vector2(0.38, 2.0), Vector2(0.36, 2.5), Vector2(0.4, 2.95), Vector2(0.28, 3.12), Vector2(0.0, 3.15)]), 12), bronze)
+		sketch.add(ModelKit.ellipsoid("miner_head", Vector3(0.2, 0.23, 0.2), 10, 7), bronze, Vector3(0, 3.38, 0))
+		sketch.add(ModelKit.lathe("miner_helmet", PackedVector2Array([
+			Vector2(0.27, 0.0), Vector2(0.28, 0.03), Vector2(0.22, 0.05), Vector2(0.2, 0.17), Vector2(0.0, 0.24)]), 12), bronze_dark, Vector3(0, 3.45, 0))
+		sketch.add(ModelKit.tube("miner_arm_l", PackedVector3Array([Vector3(-0.38, 3.0, 0), Vector3(-0.5, 2.6, -0.05), Vector3(-0.48, 2.25, -0.15)]),
+			PackedFloat32Array([0.11, 0.1, 0.09]), 8), bronze)
+		sketch.add(ModelKit.tube("miner_pick", PackedVector3Array([Vector3(-0.48, 2.25, -0.15), Vector3(-0.45, 1.55, -0.2)]),
+			PackedFloat32Array([0.04, 0.04]), 6), bronze_dark)
+		sketch.add(ModelKit.tube("miner_pick_head", PackedVector3Array([Vector3(-0.45, 1.6, -0.55), Vector3(-0.45, 1.55, -0.2), Vector3(-0.45, 1.65, 0.15)]),
+			PackedFloat32Array([0.02, 0.06, 0.02]), 6), bronze_dark)
+		sketch.add(ModelKit.tube("miner_arm_r", PackedVector3Array([Vector3(0.38, 3.0, 0), Vector3(0.48, 3.45, -0.05), Vector3(0.45, 3.95, -0.05)]),
+			PackedFloat32Array([0.11, 0.1, 0.09]), 8), bronze)
+		sketch.add(ModelKit.ellipsoid("miner_coal", Vector3(0.2, 0.17, 0.18), 7, 5), ModelKit.paint(COAL), Vector3(0.45, 4.15, -0.05), Vector3(20, 30, 10))
+		mesh = sketch.build(key)
+	_add_mesh(mesh)
+	var lamp := MeshInstance3D.new()
+	var bulb := SphereMesh.new()
+	bulb.radius = 0.07
+	bulb.height = 0.14
+	lamp.mesh = bulb
+	lamp.material_override = ModelKit.paint(LAMP_GLOW, false, LAMP_GLOW)
+	lamp.position = Vector3(0, 3.58, -0.24)
+	_generated.add_child(lamp)
+	_light(Vector3(0, 3.6, -0.6), LAMP_GLOW, 3.5, 0.6, false)
+	_pool(1.6, Color(1.0, 0.85, 0.5), 0.35)
+	var plaque_text := Label3D.new()
+	plaque_text.text = "STATUE_PLAQUE"
+	plaque_text.font = Typography.font(&"strong")
+	plaque_text.font_size = 30
+	plaque_text.outline_size = 6
+	plaque_text.pixel_size = 0.0045
+	plaque_text.modulate = Color(1.0, 0.9, 0.65)
+	plaque_text.position = Vector3(0, 0.8, 0.85)
+	plaque_text.width = 240.0
+	plaque_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_generated.add_child(plaque_text)
+	_solid_box(Vector3(1.8, 4.4, 1.8), Vector3(0, 2.2, 0))
+
+
+func _build_barrel() -> void:
+	var key := "barrel_%d" % (variant % 2)
+	var mesh := ModelKit.cached(key)
+	if mesh == null:
+		var sketch := ModelKit.Sketch.new()
+		sketch.add(ModelKit.lathe("barrel_body", PackedVector2Array([
+			Vector2(0.0, 0.0), Vector2(0.42, 0.0), Vector2(0.5, 0.5), Vector2(0.42, 1.0), Vector2(0.0, 1.0)]), 14), ModelKit.paint(WOOD))
+		for y: float in [0.15, 0.85]:
+			sketch.add(ModelKit.lathe("barrel_hoop_%d" % int(y * 100), PackedVector2Array([
+				Vector2(0.46 if y < 0.5 else 0.46, y - 0.04), Vector2(0.48, y), Vector2(0.46, y + 0.04)]), 14), ModelKit.paint(IRON, true))
+		if variant % 2 == 1:
+			sketch.add(ModelKit.lathe("barrel_body", PackedVector2Array([
+				Vector2(0.0, 0.0), Vector2(0.42, 0.0), Vector2(0.5, 0.5), Vector2(0.42, 1.0), Vector2(0.0, 1.0)]), 14),
+				ModelKit.paint(WOOD_DARK), Vector3(0.6, 0.45, 0.6), Vector3(90, 0, 30))
+		mesh = sketch.build(key)
+	_add_mesh(mesh, Vector3.ZERO, Vector3(0, variant * 41.0, 0))
+	_solid_cylinder(0.55 if variant % 2 == 0 else 0.95, 1.0, Vector3(0, 0.5, 0))
+
+
+func _build_sack() -> void:
+	var key := "sack"
+	var mesh := ModelKit.cached(key)
+	if mesh == null:
+		var sketch := ModelKit.Sketch.new()
+		var burlap := ModelKit.paint(BURLAP)
+		sketch.add(ModelKit.lathe("sack_body", PackedVector2Array([
+			Vector2(0.0, 0.0), Vector2(0.4, 0.02), Vector2(0.45, 0.35), Vector2(0.3, 0.7), Vector2(0.12, 0.8), Vector2(0.0, 0.85)]), 12), burlap)
+		sketch.add(ModelKit.lathe("sack_tie", PackedVector2Array([Vector2(0.14, 0.72), Vector2(0.15, 0.76), Vector2(0.13, 0.8)]), 10), ModelKit.paint(WOOD_DARK))
+		sketch.add(ModelKit.lathe("sack_body", PackedVector2Array([
+			Vector2(0.0, 0.0), Vector2(0.4, 0.02), Vector2(0.45, 0.35), Vector2(0.3, 0.7), Vector2(0.12, 0.8), Vector2(0.0, 0.85)]), 12),
+			burlap, Vector3(0.55, 0.0, 0.3), Vector3(0, 40, 8), Vector3(0.85, 0.8, 0.85))
+		mesh = sketch.build(key)
+	_add_mesh(mesh, Vector3.ZERO, Vector3(0, variant * 57.0, 0))
+	_solid_cylinder(0.7, 0.9, Vector3(0.25, 0.45, 0.15))
+
+
+func _build_shelf() -> void:
+	var sketch := ModelKit.Sketch.new()
+	var wood := ModelKit.paint(WOOD)
+	var dark := ModelKit.paint(WOOD_DARK)
+	var back := BoxMesh.new()
+	back.size = Vector3(length, 2.2, 0.08)
+	sketch.add(back, dark, Vector3(0, 1.1, -0.3))
+	for y: float in [0.05, 0.75, 1.45, 2.15]:
+		var board := BoxMesh.new()
+		board.size = Vector3(length, 0.07, 0.62)
+		sketch.add(board, wood, Vector3(0, y, 0))
+	for side: float in [-1.0, 1.0]:
+		var post := BoxMesh.new()
+		post.size = Vector3(0.08, 2.2, 0.62)
+		sketch.add(post, wood, Vector3(side * length * 0.5, 1.1, 0))
+	var jar := ModelKit.lathe("jar", PackedVector2Array([
+		Vector2(0.0, 0.0), Vector2(0.13, 0.0), Vector2(0.15, 0.2), Vector2(0.1, 0.3), Vector2(0.11, 0.34), Vector2(0.0, 0.34)]), 10)
+	var count := int(length / 0.4)
+	for shelf in 3:
+		for i in count:
+			if (i * 3 + shelf + variant) % 4 == 0:
+				continue
+			var x := -length * 0.5 + 0.25 + i * 0.4
+			sketch.add(jar, ModelKit.paint(JAR_COLORS[(i + shelf * 2 + variant) % JAR_COLORS.size()], true), Vector3(x, 0.09 + shelf * 0.7, 0.0))
+	_add_mesh(sketch.build(""))
+	_solid_box(Vector3(length, 2.3, 0.7), Vector3(0, 1.15, 0))
+
+
+func _build_clock() -> void:
+	var key := "grandfather_clock"
+	var mesh := ModelKit.cached(key)
+	if mesh == null:
+		var sketch := ModelKit.Sketch.new()
+		var wood := ModelKit.paint(CLOCK_WOOD)
+		var case_box := BoxMesh.new()
+		case_box.size = Vector3(0.9, 2.4, 0.55)
+		sketch.add(case_box, wood, Vector3(0, 1.2, 0))
+		var hood := BoxMesh.new()
+		hood.size = Vector3(1.1, 0.9, 0.65)
+		sketch.add(hood, wood, Vector3(0, 2.85, 0))
+		sketch.add(ModelKit.lathe("clock_face", PackedVector2Array([Vector2(0.0, 0.0), Vector2(0.36, 0.0), Vector2(0.36, 0.03), Vector2(0.0, 0.03)]), 20),
+			ModelKit.paint(CREAM), Vector3(0, 2.85, 0.33), Vector3(90, 0, 0))
+		for i in 12:
+			var angle := TAU * i / 12.0
+			var tick := BoxMesh.new()
+			tick.size = Vector3(0.03, 0.08, 0.02)
+			sketch.add(tick, ModelKit.paint(SOOT), Vector3(sin(angle) * 0.3, 2.85 + cos(angle) * 0.3, 0.37), Vector3(0, 0, -rad_to_deg(angle)))
+		var hand := BoxMesh.new()
+		hand.size = Vector3(0.03, 0.26, 0.02)
+		sketch.add(hand, ModelKit.paint(SOOT), Vector3(0.06, 2.95, 0.38), Vector3(0, 0, -30))
+		sketch.add(hand, ModelKit.paint(SOOT), Vector3(-0.08, 2.8, 0.38), Vector3(0, 0, 120), Vector3(1, 0.7, 1))
+		var glass := BoxMesh.new()
+		glass.size = Vector3(0.6, 1.5, 0.02)
+		sketch.add(glass, ModelKit.paint(Color(0.1, 0.08, 0.1)), Vector3(0, 1.3, 0.28))
+		sketch.add(ModelKit.lathe("clock_bob", PackedVector2Array([Vector2(0.0, -0.03), Vector2(0.16, 0.0), Vector2(0.0, 0.03)]), 14),
+			ModelKit.paint(GOLD, true), Vector3(0, 0.85, 0.3), Vector3(90, 0, 0))
+		sketch.add(ModelKit.lathe("clock_crest", PackedVector2Array([Vector2(0.0, 0.0), Vector2(0.12, 0.0), Vector2(0.0, 0.25)]), 8),
+			ModelKit.paint(GOLD, true), Vector3(0, 3.3, 0))
+		mesh = sketch.build(key)
+	_add_mesh(mesh)
+	_solid_box(Vector3(1.1, 3.4, 0.7), Vector3(0, 1.7, 0))
+
 
 func _add_mesh(mesh: Mesh, at := Vector3.ZERO, rotation_deg := Vector3.ZERO, scale_by := Vector3.ONE) -> MeshInstance3D:
 	var instance := ModelKit.part(_generated, mesh, null, at, rotation_deg, scale_by)
-	# Flat things on the floor or on a wall would only add shadow draw calls.
-	if not casts_shadow or kind in [Kind.RUG, Kind.GARLAND, Kind.MOUSE_HOLE]:
+	if not casts_shadow or kind in [Kind.RUG, Kind.GARLAND, Kind.MOUSE_HOLE, Kind.WINDOW, Kind.WREATH]:
 		instance.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	else:
+		instance.set_meta(&"see_through", true)
 	return instance
 
 
@@ -675,7 +845,6 @@ func _light(at: Vector3, color: Color, light_range: float, energy: float, flicke
 		_flicker.append(light)
 
 
-## Tinted light on the ground around a lamp or a fire.
 func _pool(radius: float, color: Color, strength: float, at := Vector3.ZERO, flicker := false) -> void:
 	var plane := PlaneMesh.new()
 	plane.size = Vector2.ONE * radius * 2.0
@@ -716,10 +885,270 @@ static func _flat_disc(key: String, radius: float, squash: float) -> ArrayMesh:
 	]), 32, Vector2(1.0, squash))
 
 
-## A wedge of cheese lying in the XY plane (extruded along Z).
 static func _wedge_mesh() -> ArrayMesh:
 	var outline := PackedVector2Array([Vector2.ZERO])
 	for i in 7:
 		var angle := deg_to_rad(-30.0 + 60.0 * i / 6.0) + PI * 0.5
 		outline.append(Vector2(cos(angle), sin(angle)) * 0.55)
 	return ModelKit.extrude("cheese_wedge", outline, 0.34)
+
+
+func _build_fancy_rug() -> void:
+	var key := "rug_%d_%.1f_%.1f" % [variant, length, depth]
+	var mesh := ModelKit.cached(key)
+	if mesh == null:
+		var sketch := ModelKit.Sketch.new()
+		var a := length * 0.5
+		var b := depth * 0.5
+		var flat := func(w: float, d: float) -> BoxMesh:
+			var box := BoxMesh.new()
+			box.size = Vector3(w, 0.012, d)
+			return box
+		if variant == 3:
+			var count := maxi(roundi(length / 0.32), 5)
+			var stripe := length / count
+			for i in count:
+				var color: Color = RAG_STRIPES[(i * 3 + i / 2) % RAG_STRIPES.size()]
+				sketch.add(flat.call(stripe + 0.002, depth), ModelKit.paint(color), Vector3(-a + (i + 0.5) * stripe, 0.035, 0))
+			sketch.add(flat.call(length, 0.07), ModelKit.paint(RAG_STRIPES[1]), Vector3(0, 0.041, b - 0.12))
+			sketch.add(flat.call(length, 0.07), ModelKit.paint(RAG_STRIPES[1]), Vector3(0, 0.041, -b + 0.12))
+		else:
+			var field := Color(0.6, 0.08, 0.13) if variant == 4 else Color(0.14, 0.2, 0.46)
+			var inner := NAVY if variant == 4 else Color(0.62, 0.1, 0.16)
+			var trim := GOLD if variant == 4 else SILVER
+			sketch.add(flat.call(length, depth), ModelKit.paint(field.darkened(0.25)), Vector3(0, 0.033, 0))
+			sketch.add(flat.call(length - 0.16, depth - 0.16), ModelKit.paint(trim), Vector3(0, 0.038, 0))
+			sketch.add(flat.call(length - 0.3, depth - 0.3), ModelKit.paint(inner), Vector3(0, 0.043, 0))
+			sketch.add(flat.call(length - 0.5, depth - 0.5), ModelKit.paint(field), Vector3(0, 0.048, 0))
+			var diamond := BoxMesh.new()
+			diamond.size = Vector3(0.22, 0.01, 0.22)
+			var step := 0.75
+			var nx := floori((length - 1.0) / step)
+			var nz := floori((depth - 1.0) / step)
+			for i in nx + 1:
+				for j in nz + 1:
+					var at := Vector3(-nx * step * 0.5 + i * step, 0.054, -nz * step * 0.5 + j * step)
+					if absf(at.x) < minf(length, depth) * 0.3 and absf(at.z) < minf(length, depth) * 0.3:
+						continue
+					sketch.add(diamond, ModelKit.paint(trim if (i + j) % 2 == 0 else inner), at, Vector3(0, 45, 0))
+			var r := minf(length, depth) * 0.3
+			var medallion := BoxMesh.new()
+			medallion.size = Vector3(r * 1.4, 0.01, r * 1.4)
+			sketch.add(medallion, ModelKit.paint(trim), Vector3(0, 0.054, 0), Vector3(0, 45, 0))
+			medallion = BoxMesh.new()
+			medallion.size = Vector3(r * 1.1, 0.01, r * 1.1)
+			sketch.add(medallion, ModelKit.paint(inner), Vector3(0, 0.06, 0), Vector3(0, 45, 0))
+			sketch.add(_flat_disc("rug_core_%.2f" % (r * 0.32), r * 0.32, 1.0), ModelKit.paint(trim), Vector3(0, 0.066, 0))
+		var tassel := BoxMesh.new()
+		tassel.size = Vector3(0.035, 0.008, 0.16)
+		var tassels := floori(length / 0.12)
+		for side: float in [-1.0, 1.0]:
+			for i in tassels:
+				sketch.add(tassel, ModelKit.paint(CREAM), Vector3(-a + (i + 0.5) * length / tassels, 0.031, side * (b + 0.07)))
+		mesh = sketch.build(key)
+	_add_mesh(mesh)
+
+
+func _build_fancy_garland() -> void:
+	var key := "garland_%d_%.1f" % [variant, length]
+	var mesh := ModelKit.cached(key)
+	if mesh == null:
+		var sketch := ModelKit.Sketch.new()
+		var rope := PackedVector3Array()
+		var radii := PackedFloat32Array()
+		var steps := maxi(roundi(length * 4.0), 8)
+		var scallop := maxf(roundf(length / 2.5), 1.0)
+		var sag := func(t: float) -> float: return -absf(sin(t * PI * scallop)) * 0.3
+		for i in steps + 1:
+			var t := float(i) / steps
+			rope.append(Vector3(-length * 0.5 + t * length, sag.call(t), 0.0))
+			radii.append(0.03 if variant == 1 else 0.07)
+		sketch.add(ModelKit.tube(key + "_rope", rope, radii, 6), ModelKit.paint(BURLAP.darkened(0.2) if variant == 1 else SILVER, variant == 2))
+		var count := floori(length / (0.28 if variant == 1 else 0.5))
+		var chili := ModelKit.ellipsoid("garland_chili", Vector3(0.035, 0.11, 0.035), 6, 5)
+		var garlic := ModelKit.ellipsoid("garland_garlic", Vector3(0.075, 0.065, 0.075), 7, 5)
+		var star := ModelKit.ellipsoid("garland_light", Vector3(0.05, 0.05, 0.05), 6, 4)
+		for i in count:
+			var t := (i + 0.5) / count
+			var at := Vector3(-length * 0.5 + t * length, sag.call(t) - 0.08, 0.04)
+			if variant == 1:
+				if i % 3 == 2:
+					sketch.add(garlic, ModelKit.paint(GARLIC), at + Vector3(0, -0.02, 0))
+				else:
+					sketch.add(chili, ModelKit.paint(CHILI, true), at + Vector3(0, -0.06, 0), Vector3(0, 0, (i % 2) * 24.0 - 12.0))
+			else:
+				var glow := Color(1.0, 0.97, 0.88)
+				sketch.add(star, ModelKit.paint(glow, false, glow * 0.95), at)
+		mesh = sketch.build(key)
+	_add_mesh(mesh)
+
+
+func _build_path() -> void:
+	var plane := PlaneMesh.new()
+	plane.size = Vector2(length, depth)
+	var material := ShaderMaterial.new()
+	material.shader = COBBLE_SHADER
+	material.set_shader_parameter(&"zone_size", Vector2(length, depth))
+	material.set_shader_parameter(&"paint_noise", PAINT_NOISE)
+	var path := MeshInstance3D.new()
+	path.mesh = plane
+	path.material_override = material
+	path.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	path.position.y = 0.012
+	_generated.add_child(path)
+
+
+func _build_window() -> void:
+	var key := "window_%d" % variant
+	var mesh := ModelKit.cached(key)
+	var tall := variant == 0
+	var width := 0.9 if tall else 0.95
+	var base := 0.35 if tall else 0.62
+	var height := 1.05 if tall else 0.8
+	if mesh == null:
+		var sketch := ModelKit.Sketch.new()
+		var frame_color := CREAM if tall else WOOD
+		var shape := func(w: float, h: float, grow: float) -> PackedVector2Array:
+			var points := PackedVector2Array()
+			var half := w * 0.5 + grow
+			points.append(Vector2(-half, -grow))
+			points.append(Vector2(half, -grow))
+			var top := h - w * 0.5
+			if tall:
+				for i in 13:
+					var angle := PI * i / 12.0
+					points.append(Vector2(cos(angle) * half, top + sin(angle) * half))
+			else:
+				points.append(Vector2(half, h + grow))
+				points.append(Vector2(-half, h + grow))
+			return points
+		sketch.add(ModelKit.extrude(key + "_frame", shape.call(width, height, 0.1), 0.06), ModelKit.paint(frame_color), Vector3(0, base, 0.03))
+		var glass := NIGHT_GLASS
+		sketch.add(ModelKit.extrude(key + "_glass", shape.call(width, height, 0.0), 0.02), ModelKit.paint(glass, false, glass * 0.9),
+			Vector3(0, base, 0.065))
+		var snow := BoxMesh.new()
+		snow.size = Vector3(width - 0.02, height * 0.22, 0.02)
+		var snow_glow := Color(0.62, 0.7, 0.95)
+		sketch.add(snow, ModelKit.paint(snow_glow, false, snow_glow * 0.75), Vector3(0, base + height * 0.11, 0.07))
+		if tall:
+			var moon := ModelKit.lathe("window_moon", PackedVector2Array([Vector2(0.0, 0.0), Vector2(0.11, 0.0), Vector2(0.11, 0.01), Vector2(0.0, 0.01)]), 14)
+			var moon_color := Color(1.0, 0.96, 0.78)
+			sketch.add(moon, ModelKit.paint(moon_color, false, moon_color), Vector3(0.2, base + height - 0.3, 0.08), Vector3(90, 0, 0))
+		var star := BoxMesh.new()
+		star.size = Vector3(0.025, 0.025, 0.01)
+		for i in 5:
+			var sx := -width * 0.38 + fposmod(i * 0.37, 0.76) * width
+			var sy := base + height * (0.45 + fposmod(i * 0.29, 0.45))
+			sketch.add(star, ModelKit.paint(Color.WHITE, false, Color.WHITE), Vector3(sx, sy, 0.078), Vector3(0, 0, 45))
+		var bar := BoxMesh.new()
+		bar.size = Vector3(0.05, height + (width * 0.5 if tall else 0.0) - 0.05, 0.03)
+		sketch.add(bar, ModelKit.paint(frame_color), Vector3(0, base + bar.size.y * 0.5, 0.085))
+		var cross := BoxMesh.new()
+		cross.size = Vector3(width, 0.05, 0.03)
+		sketch.add(cross, ModelKit.paint(frame_color), Vector3(0, base + height * 0.55, 0.085))
+		var sill := BoxMesh.new()
+		sill.size = Vector3(width + 0.36, 0.07, 0.22)
+		sketch.add(sill, ModelKit.paint(frame_color.darkened(0.15)), Vector3(0, base - 0.12, 0.11))
+		var frost := ModelKit.extrude("window_frost", PackedVector2Array([Vector2(0, 0), Vector2(0.2, 0), Vector2(0, 0.16)]), 0.01)
+		var frost_color := Color(0.88, 0.94, 1.0)
+		for side: float in [-1.0, 1.0]:
+			sketch.add(frost, ModelKit.paint(frost_color, false, frost_color * 0.35), Vector3(side * (width * 0.5 - 0.005), base + 0.005, 0.082),
+				Vector3(0, 0 if side < 0 else 180, 0))
+		if not tall:
+			for side: float in [-1.0, 1.0]:
+				for k in 3:
+					var fold := BoxMesh.new()
+					fold.size = Vector3(0.12, height + 0.12, 0.04)
+					var tone := RED if k % 2 == 0 else RED.darkened(0.2)
+					sketch.add(fold, ModelKit.paint(tone), Vector3(side * (width * 0.5 + 0.02 - k * 0.1), base + height * 0.5, 0.12 + k * 0.01))
+			var valance := BoxMesh.new()
+			valance.size = Vector3(width + 0.4, 0.16, 0.06)
+			sketch.add(valance, ModelKit.paint(RED), Vector3(0, base + height + 0.06, 0.13))
+		mesh = sketch.build(key)
+	_add_mesh(mesh)
+	_pool(1.7 if tall else 1.1, MOON_LIGHT, 0.24 if tall else 0.14, Vector3(0, -position.y, 1.5))
+
+
+func _build_candelabra() -> void:
+	var key := "candelabra_%d" % variant
+	var mesh := ModelKit.cached(key)
+	var tips: Array[Vector3] = []
+	match variant:
+		0:
+			tips = [Vector3(-0.32, 1.62, 0), Vector3(0, 1.66, 0), Vector3(0.32, 1.62, 0)]
+		1:
+			tips = [Vector3(0, 0.3, 0.24)]
+		_:
+			tips = [Vector3(-0.08, 0.32, 0.02), Vector3(0.07, 0.24, -0.04), Vector3(0.02, 0.4, 0.08)]
+	if mesh == null:
+		var sketch := ModelKit.Sketch.new()
+		var brass := ModelKit.paint(BRASS, true)
+		var wax := ModelKit.paint(CANDLE_WAX)
+		match variant:
+			0:
+				sketch.add(ModelKit.lathe("candelabra_stand", PackedVector2Array([
+					Vector2(0.26, 0.0), Vector2(0.26, 0.05), Vector2(0.12, 0.12), Vector2(0.05, 0.3), Vector2(0.04, 1.1),
+					Vector2(0.08, 1.16), Vector2(0.04, 1.22), Vector2(0.04, 1.42), Vector2(0.0, 1.44)]), 12), brass)
+				var arm := PackedVector3Array()
+				var arm_radii := PackedFloat32Array()
+				for i in 11:
+					var t := i / 10.0
+					arm.append(Vector3(-0.32 + t * 0.64, 1.24 + absf(t - 0.5) * 0.32, 0))
+					arm_radii.append(0.022)
+				sketch.add(ModelKit.tube("candelabra_arm", arm, arm_radii, 6), brass)
+			1:
+				var plate := BoxMesh.new()
+				plate.size = Vector3(0.16, 0.34, 0.03)
+				sketch.add(plate, brass, Vector3(0, 0.0, 0.015))
+				var bracket := PackedVector3Array([Vector3(0, -0.08, 0.02), Vector3(0, -0.04, 0.14), Vector3(0, 0.07, 0.24)])
+				sketch.add(ModelKit.tube("sconce_arm", bracket, PackedFloat32Array([0.018, 0.018, 0.018]), 6), brass)
+			_:
+				sketch.add(ModelKit.lathe("candle_plate", PackedVector2Array([Vector2(0.0, 0.0), Vector2(0.18, 0.0), Vector2(0.2, 0.03), Vector2(0.0, 0.03)]), 12), brass)
+		var cup := ModelKit.lathe("candle_cup", PackedVector2Array([Vector2(0.0, -0.02), Vector2(0.05, -0.02), Vector2(0.06, 0.02), Vector2(0.0, 0.02)]), 8)
+		for tip in tips:
+			var candle_height := 0.22 if variant != 2 else tip.y - 0.03
+			var bottom := tip.y - candle_height
+			if variant != 2:
+				sketch.add(cup, brass, Vector3(tip.x, bottom, tip.z))
+			sketch.add(ModelKit.lathe("candle_%.2f" % candle_height, PackedVector2Array([
+				Vector2(0.032, 0.0), Vector2(0.032, candle_height), Vector2(0.0, candle_height)]), 8), wax, Vector3(tip.x, bottom, tip.z))
+		mesh = sketch.build(key)
+	_add_mesh(mesh)
+	for i in tips.size():
+		_flame(tips[i] + Vector3(0, 0.12, 0), Vector2(0.11, 0.2), position.x * 0.37 + i * 1.3, Color(1.0, 0.95, 0.7), Color(1.0, 0.5, 0.15))
+	if variant == 0:
+		_solid_cylinder(0.2, 1.6, Vector3(0, 0.8, 0))
+		_pool(1.7, WARM_LIGHT, 0.3, Vector3.ZERO, true)
+	elif variant == 1:
+		_pool(1.2, WARM_LIGHT, 0.22, Vector3(0, -position.y, 0.6), true)
+
+
+func _build_wreath() -> void:
+	var key := "wreath"
+	var mesh := ModelKit.cached(key)
+	if mesh == null:
+		var sketch := ModelKit.Sketch.new()
+		var ring := PackedVector2Array()
+		for i in 13:
+			var angle := TAU * i / 12.0
+			ring.append(Vector2(0.3 + cos(angle) * 0.09, sin(angle) * 0.09))
+		sketch.add(ModelKit.lathe("wreath_ring", ring, 18), ModelKit.paint(FIR_GREEN), Vector3(0, 0, 0.1), Vector3(90, 0, 0))
+		var tuft := ModelKit.ellipsoid("wreath_tuft", Vector3(0.09, 0.06, 0.05), 6, 4)
+		for i in 14:
+			var angle := TAU * i / 14.0
+			var tone := FIR_GREEN.lightened(0.12) if i % 2 == 0 else FIR_GREEN.darkened(0.15)
+			sketch.add(tuft, ModelKit.paint(tone), Vector3(cos(angle) * 0.3, sin(angle) * 0.3, 0.16), Vector3(0, 0, rad_to_deg(angle) + 90.0))
+		var bauble := ModelKit.ellipsoid("wreath_bauble", Vector3(0.045, 0.045, 0.045), 7, 5)
+		for i in 6:
+			var angle := TAU * (i + 0.5) / 6.0 + 0.3
+			var color: Color = [GOLD, RED, GOLD, SILVER, RED, GOLD][i]
+			sketch.add(bauble, ModelKit.paint(color, true), Vector3(cos(angle) * 0.33, sin(angle) * 0.33, 0.2))
+		var loop := ModelKit.ellipsoid("wreath_bow_loop", Vector3(0.1, 0.06, 0.04), 8, 5)
+		for side: float in [-1.0, 1.0]:
+			sketch.add(loop, ModelKit.paint(RED), Vector3(side * 0.09, -0.3, 0.22), Vector3(0, 0, side * 20.0))
+			sketch.add(ModelKit.tube("wreath_tail_%d" % int(side), PackedVector3Array([Vector3(0, 0, 0), Vector3(side * 0.06, -0.12, 0), Vector3(side * 0.1, -0.24, 0.01)]),
+				PackedFloat32Array([0.025, 0.022, 0.02]), 5), ModelKit.paint(RED.darkened(0.1)), Vector3(0, -0.32, 0.22))
+		sketch.add(ModelKit.ellipsoid("wreath_knot", Vector3(0.045, 0.045, 0.04), 7, 5), ModelKit.paint(RED.darkened(0.15)), Vector3(0, -0.3, 0.24))
+		mesh = sketch.build(key)
+	_add_mesh(mesh)
+

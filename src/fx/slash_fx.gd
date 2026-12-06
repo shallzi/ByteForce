@@ -1,6 +1,4 @@
 class_name SlashFx
-## Bold saber feedback: a glowing crescent for every swing (a full ring for
-## the spinning finisher) and a star where a blow lands.
 
 const SLASH_SHADER: Shader = preload("res://src/visual/shaders/slash.gdshader")
 const STAR_SHADER: Shader = preload("res://src/visual/shaders/impact_star.gdshader")
@@ -8,7 +6,6 @@ const SWEEP_TIME := 0.09
 const FADE_TIME := 0.16
 
 
-## `sweep`: +1 right-to-left, -1 left-to-right, 2 a full spin.
 static func slash(scene: Node, at: Vector3, aim: Vector3, reach: float, arc_degrees: float, sweep: float, color := Color(1.0, 0.78, 0.4)) -> void:
 	if scene == null:
 		return
@@ -33,7 +30,6 @@ static func slash(scene: Node, at: Vector3, aim: Vector3, reach: float, arc_degr
 		instance.rotation.y = yaw - arc * 0.5
 		instance.scale = Vector3(reach, 1.0, reach)
 	else:
-		# Mirrored: the same crescent sweeping the other way.
 		instance.rotation.y = yaw + arc * 0.5
 		instance.scale = Vector3(-reach, 1.0, reach)
 	var tween := instance.create_tween()
@@ -59,3 +55,4 @@ static func impact(scene: Node, at: Vector3, size := 1.1, color := Color(1.0, 0.
 	var tween := instance.create_tween()
 	tween.tween_method(func(v: float) -> void: material.set_shader_parameter(&"age", v), 0.0, 1.0, 0.18)
 	tween.tween_callback(instance.queue_free)
+

@@ -1,5 +1,3 @@
-// A mouse frozen solid: clear blue ice with bright frosty edges, a glint
-// sliding over it, and cracks that spread just before it shatters.
 shader_type spatial;
 render_mode blend_mix, depth_draw_never, cull_back, shadows_disabled, unshaded;
 
@@ -27,3 +25,4 @@ void fragment() {
 	ALBEDO = color;
 	ALPHA = clamp(0.32 + edge * 0.5 + cracks * 0.6 + glint * 0.3, 0.0, 0.95) * fade;
 }
+

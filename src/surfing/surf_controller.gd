@@ -1,21 +1,13 @@
 class_name SurfController
 extends Node
-## Enemy surfing: hop onto a knocked-down mouse and ride it like a snowboard.
-##
-## Riding speed only drains through surface friction (scaled down: a mouse on
-## its belly is slicker than boots), so a ride across ice lasts long while
-## snow and drifts brake it hard. Steering turns the heading but never adds
-## speed. Bowling over other mice on the way is the big style payoff; the
-## ride ends with a dismount slash (attack) or a simple jump off.
 
 @export var mount_radius := 2.2
-## Speed right after hopping on: even a resting mouse gives a short ride.
 @export var mount_speed := 12.0
 @export var turn_rate_degrees := 200.0
 @export var friction_scale := 0.35
 @export var max_ride_time := 4.0
 @export var min_speed := 2.0
-@export var ride_height := 0.55
+@export var jump_off_speed := 8.5
 @export var style_per_second := 12.0
 
 @export_group("Dismount slash")
@@ -36,7 +28,6 @@ func is_riding() -> bool:
 	return board != null
 
 
-## Closest mouse within reach that can be ridden, or null.
 func find_board() -> MouseEnemy:
 	var best: MouseEnemy = null
 	var best_distance := mount_radius
@@ -78,7 +69,6 @@ func update_ride(delta: float, steer_input: Vector3) -> void:
 		_finish(Vector3.ZERO)
 		return
 	_ride_time += delta
-	# Bumps and walls slow the board down: respect what its physics did.
 	_speed = minf(_speed, board.planar_speed())
 	if steer_input != Vector3.ZERO:
 		var max_turn := deg_to_rad(turn_rate_degrees) * delta
@@ -87,7 +77,7 @@ func update_ride(delta: float, steer_input: Vector3) -> void:
 	_speed = move_toward(_speed, 0.0, board.get_surface().friction * friction_scale * delta)
 	board.drive(_heading * _speed)
 
-	_player.ride_follow(board.global_position + Vector3.UP * ride_height, _heading, board.velocity)
+	_player.ride_follow(board.saddle_point(), _heading, board.velocity)
 	StyleMeter.add_flow(style_per_second * delta)
 	if _speed < min_speed or _ride_time >= max_ride_time:
 		dismount(false)
@@ -99,7 +89,7 @@ func dismount(with_slash: bool) -> void:
 	_release(board)
 	if with_slash:
 		_dismount_slash()
-		_finish(_heading * _speed * 0.4)
+		_finish(_heading * _speed * 0.4 + Vector3.UP * jump_off_speed)
 	else:
 		_finish(_heading * _speed * 0.6)
 
@@ -109,12 +99,9 @@ func _on_board_crashed() -> void:
 		return
 	_release(board)
 	Fx.shake(0.5)
-	# Thrown backwards off a board that hit a wall.
 	_finish(-_heading * 3.0)
 
 
-## Spin slash on the way down: everything around gets knocked flying,
-## the former board included.
 func _dismount_slash() -> void:
 	var center := _player.global_position
 	for target in CombatQuery.hittables_in_radius(_player, center, slash_radius):
@@ -132,8 +119,6 @@ func _release(old_board: MouseEnemy) -> void:
 	if old_board.board_crashed.is_connected(_on_board_crashed):
 		old_board.board_crashed.disconnect(_on_board_crashed)
 	old_board.end_ride()
-	# Keep ignoring each other for a moment, so the Nutcracker does not get
-	# stuck inside the mouse it has just jumped off.
 	get_tree().create_timer(0.35).timeout.connect(_restore_collision.bind(old_board))
 
 
@@ -146,6 +131,7 @@ func _restore_collision(old_board) -> void:
 	if not is_instance_valid(old_board) or not is_instance_valid(_player):
 		return
 	if old_board == board:
-		return  # Re-mounted the same mouse in the meantime.
+		return
 	_player.remove_collision_exception_with(old_board)
 	old_board.remove_collision_exception_with(_player)
+

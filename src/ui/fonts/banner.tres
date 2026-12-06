@@ -1,8 +1,8 @@
 [gd_resource type="FontVariation" format=3]
 
-[ext_resource type="FontFile" path="res://assets/fonts/pattaya/Pattaya-Regular.ttf" id="1"]
-[ext_resource type="FontFile" path="res://assets/fonts/lobster/Lobster-Regular.ttf" id="2"]
-[ext_resource type="FontFile" path="res://assets/fonts/balsamiqsans/BalsamiqSans-Regular.ttf" id="3"]
+[ext_resource type="FontFile" path="res://assets/fonts/philosopher/Philosopher-BoldItalic.ttf" id="1"]
+[ext_resource type="FontFile" path="res://assets/fonts/ptsans/PT_Sans-Web-Regular.ttf" id="2"]
+[ext_resource type="FontFile" path="res://assets/fonts/montserrat/Montserrat-Medium.ttf" id="3"]
 
 [resource]
 base_font = ExtResource("1")

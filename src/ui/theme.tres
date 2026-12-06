@@ -7,6 +7,7 @@
 [ext_resource type="FontVariation" path="res://src/ui/fonts/badge.tres" id="font_badge"]
 [ext_resource type="FontVariation" path="res://src/ui/fonts/title.tres" id="font_title"]
 [ext_resource type="FontVariation" path="res://src/ui/fonts/banner.tres" id="font_banner"]
+[ext_resource type="FontVariation" path="res://src/ui/fonts/subtitle.tres" id="font_subtitle"]
 
 [sub_resource type="StyleBoxFlat" id="Button_normal"]
 content_margin_left = 28.0
@@ -151,6 +152,8 @@ HeaderLabel/base_type = &"Label"
 HeaderLabel/fonts/font = ExtResource("font_button")
 TitleLabel/base_type = &"Label"
 TitleLabel/fonts/font = ExtResource("font_title")
+SubtitleLabel/base_type = &"Label"
+SubtitleLabel/fonts/font = ExtResource("font_subtitle")
 BannerLabel/base_type = &"Label"
 BannerLabel/fonts/font = ExtResource("font_banner")
 BadgeLabel/base_type = &"Label"

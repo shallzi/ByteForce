@@ -1,5 +1,3 @@
-// Hit star: a camera-facing four-pointed comic flash with an ink outline
-// that pops and fades.
 shader_type spatial;
 render_mode unshaded, blend_mix, depth_draw_never, depth_test_disabled, cull_disabled, shadows_disabled, fog_disabled;
 
@@ -8,7 +6,6 @@ uniform vec4 color : source_color = vec4(1.0, 0.9, 0.6, 1.0);
 uniform vec4 ink : source_color = vec4(0.06, 0.07, 0.16, 1.0);
 
 void vertex() {
-	// Billboard: keep the position, face the camera.
 	MODELVIEW_MATRIX = VIEW_MATRIX * mat4(INV_VIEW_MATRIX[0], INV_VIEW_MATRIX[1], INV_VIEW_MATRIX[2], MODEL_MATRIX[3]);
 }
 
@@ -26,3 +23,4 @@ void fragment() {
 	ALBEDO = mix(ink.rgb, fill, star);
 	ALPHA = outline * (1.0 - smoothstep(0.45, 1.0, age));
 }
+

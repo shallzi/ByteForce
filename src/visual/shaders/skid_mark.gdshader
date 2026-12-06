@@ -1,6 +1,3 @@
-// Skid trails: one quad per segment in a MultiMesh ring buffer (SkidMarks).
-// Instance colour = mark colour, INSTANCE_CUSTOM.x = birth time; the mark
-// fades out by itself, so the CPU never touches it again after placing it.
 shader_type spatial;
 render_mode unshaded, blend_mix, depth_draw_never, cull_disabled, shadows_disabled, fog_disabled;
 
@@ -26,3 +23,4 @@ void fragment() {
 	ALBEDO = v_color.rgb;
 	ALPHA = body * fade * v_color.a;
 }
+

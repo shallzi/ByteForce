@@ -23,20 +23,53 @@
 [ext_resource type="Script" path="res://src/level/props/gift_box.gd" id="21_gift"]
 [ext_resource type="Script" path="res://src/level/props/toy_train.gd" id="22_train"]
 [ext_resource type="FontVariation" path="res://src/ui/fonts/strong.tres" id="23_signfont"]
+[ext_resource type="PackedScene" path="res://src/enemies/mouse_shooter.tscn" id="24_shooter"]
+[ext_resource type="Script" path="res://src/level/staircase.gd" id="25_stairs"]
+[ext_resource type="Script" path="res://src/level/props/snow_heap.gd" id="26_heap"]
+[ext_resource type="Script" path="res://src/level/props/nut_pile.gd" id="27_nuts"]
+[ext_resource type="Script" path="res://src/level/props/cracked_wall.gd" id="28_cracked"]
+[ext_resource type="Script" path="res://src/level/props/pendulum.gd" id="29_pendulum"]
+[ext_resource type="Script" path="res://src/fx/atmosphere.gd" id="30_atmosphere"]
 
 [sub_resource type="Environment" id="Environment_winter"]
 background_mode = 1
-background_color = Color(0.5, 0.62, 0.8, 1)
+background_color = Color(0.05, 0.07, 0.17, 1)
 ambient_light_source = 2
-ambient_light_color = Color(0.7, 0.76, 0.95, 1)
-ambient_light_energy = 0.4
+ambient_light_color = Color(0.46, 0.52, 0.92, 1)
+ambient_light_energy = 0.5
+tonemap_mode = 2
+tonemap_exposure = 1.0
+tonemap_white = 5.0
+glow_enabled = true
+glow_intensity = 0.55
+glow_strength = 0.9
+glow_bloom = 0.0
+glow_blend_mode = 1
+glow_hdr_threshold = 0.95
 
 [sub_resource type="BoxShape3D" id="Shape_ground"]
-size = Vector3(80, 1, 150)
+size = Vector3(80, 1, 92)
 
 [sub_resource type="BoxMesh" id="Mesh_ground"]
 material = ExtResource("19_snow")
-size = Vector3(80, 1, 150)
+size = Vector3(80, 1, 92)
+
+[sub_resource type="StandardMaterial3D" id="Mat_slab"]
+albedo_color = Color(0.12, 0.1, 0.13, 1)
+
+[sub_resource type="BoxShape3D" id="Shape_slab2"]
+size = Vector3(40, 1, 58)
+
+[sub_resource type="BoxMesh" id="Mesh_slab2"]
+material = SubResource("Mat_slab")
+size = Vector3(40, 1, 58)
+
+[sub_resource type="BoxShape3D" id="Shape_slab3"]
+size = Vector3(44, 1, 96)
+
+[sub_resource type="BoxMesh" id="Mesh_slab3"]
+material = SubResource("Mat_slab")
+size = Vector3(44, 1, 96)
 
 [sub_resource type="StandardMaterial3D" id="Mat_snowman"]
 albedo_color = Color(0.92, 0.95, 1, 1)
@@ -96,9 +129,9 @@ script = ExtResource("1_director")
 environment = SubResource("Environment_winter")
 
 [node name="Sun" type="DirectionalLight3D" parent="."]
-rotation = Vector3(-0.872665, 0.523599, 0)
-light_color = Color(1, 0.97, 0.92, 1)
-light_energy = 0.65
+rotation = Vector3(-0.663225, 0.20944, 0)
+light_color = Color(1, 0.66, 0.42, 1)
+light_energy = 1.2
 shadow_enabled = true
 directional_shadow_mode = 0
 directional_shadow_max_distance = 55.0
@@ -111,7 +144,7 @@ script = ExtResource("3_camera")
 target = NodePath("../Player")
 
 [node name="Ground" type="StaticBody3D" parent="."]
-transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 0, -0.5, -38)
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 0, -0.5, -24)
 
 [node name="Shape" type="CollisionShape3D" parent="Ground"]
 shape = SubResource("Shape_ground")
@@ -134,7 +167,7 @@ script = ExtResource("8_room")
 size = Vector2(30, 30)
 wall_style = 1
 door_north = true
-wall_color = Color(0.62, 0.66, 0.8, 1)
+wall_color = Color(0.44, 0.47, 0.64, 1)
 
 [node name="IcePond" type="Area3D" parent="Courtyard"]
 transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, -7, 0, -4)
@@ -159,6 +192,14 @@ surface_priority = 2
 transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, -7, 0, -4)
 script = ExtResource("20_prop")
 kind = 3
+
+[node name="Path" type="Node3D" parent="Courtyard"]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, -0.4, 0, -0.5)
+script = ExtResource("20_prop")
+kind = 18
+casts_shadow = false
+length = 2.4
+depth = 29.0
 
 [node name="Lamp1" type="Node3D" parent="Courtyard"]
 transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 2.5, 0, 6)
@@ -331,6 +372,19 @@ font_size = 72
 outline_size = 18
 modulate = Color(1, 0.95, 0.8, 1)
 
+[node name="MinerStatue" type="Node3D" parent="Courtyard"]
+transform = Transform3D(0.866025, 0, 0.5, 0, 1, 0, -0.5, 0, 0.866025, 11.6, 0, 8.4)
+script = ExtResource("20_prop")
+kind = 13
+
+[node name="SnowHeap1" type="Node3D" parent="Courtyard"]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 10.5, 0, 4.2)
+script = ExtResource("26_heap")
+
+[node name="SnowHeap2" type="Node3D" parent="Courtyard"]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, -12.2, 0, -6.5)
+script = ExtResource("26_heap")
+
 [node name="Wave1" type="Node3D" parent="Courtyard"]
 script = ExtResource("10_wave")
 
@@ -388,7 +442,7 @@ size = Vector2(8, 6)
 wall_style = 1
 door_north = true
 door_south = true
-wall_color = Color(0.62, 0.66, 0.8, 1)
+wall_color = Color(0.44, 0.47, 0.64, 1)
 
 [node name="TreeHall" type="Node3D" parent="." node_paths=PackedStringArray("entry_gate", "exit_gate") groups=["indoors"]]
 transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 0, 0, -38)
@@ -404,11 +458,12 @@ start_delay = 0.8
 transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 0, 0, 0)
 script = ExtResource("8_room")
 size = Vector2(30, 30)
+floor_color_b = Color(0.58, 0.35, 0.17, 1)
 wall_style = 2
-floor_style = 1
+floor_style = 3
 door_north = true
 door_south = true
-floor_color = Color(0.62, 0.42, 0.26, 1)
+floor_color = Color(0.74, 0.5, 0.27, 1)
 wall_color = Color(0.88, 0.8, 0.66, 1)
 
 [node name="IceSlideLeft" type="Area3D" parent="TreeHall"]
@@ -455,9 +510,79 @@ depth = 2.0
 transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 0, 0, 10.8)
 script = ExtResource("20_prop")
 kind = 6
-variant = 1
+variant = 4
 length = 8.0
 depth = 3.4
+
+[node name="WindowNorth1" type="Node3D" parent="TreeHall"]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, -12.0, 0, -14.98)
+script = ExtResource("20_prop")
+kind = 19
+casts_shadow = false
+
+[node name="WindowNorth2" type="Node3D" parent="TreeHall"]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, -6.6, 0, -14.98)
+script = ExtResource("20_prop")
+kind = 19
+casts_shadow = false
+
+[node name="WindowNorth3" type="Node3D" parent="TreeHall"]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 6.6, 0, -14.98)
+script = ExtResource("20_prop")
+kind = 19
+casts_shadow = false
+
+[node name="WindowNorth4" type="Node3D" parent="TreeHall"]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 12.0, 0, -14.98)
+script = ExtResource("20_prop")
+kind = 19
+casts_shadow = false
+
+[node name="WindowWest1" type="Node3D" parent="TreeHall"]
+transform = Transform3D(0.0, 0, 1.0, 0, 1, 0, -1.0, 0, 0.0, -14.98, 0, -11.0)
+script = ExtResource("20_prop")
+kind = 19
+casts_shadow = false
+
+[node name="WindowWest2" type="Node3D" parent="TreeHall"]
+transform = Transform3D(0.0, 0, 1.0, 0, 1, 0, -1.0, 0, 0.0, -14.98, 0, -6.5)
+script = ExtResource("20_prop")
+kind = 19
+casts_shadow = false
+
+[node name="WindowWest3" type="Node3D" parent="TreeHall"]
+transform = Transform3D(0.0, 0, 1.0, 0, 1, 0, -1.0, 0, 0.0, -14.98, 0, -2.0)
+script = ExtResource("20_prop")
+kind = 19
+casts_shadow = false
+
+[node name="WindowWest4" type="Node3D" parent="TreeHall"]
+transform = Transform3D(0.0, 0, 1.0, 0, 1, 0, -1.0, 0, 0.0, -14.98, 0, 11.0)
+script = ExtResource("20_prop")
+kind = 19
+casts_shadow = false
+
+[node name="Wreath1" type="Node3D" parent="TreeHall"]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, -9.3, 1.15, -14.98)
+script = ExtResource("20_prop")
+kind = 21
+casts_shadow = false
+
+[node name="Wreath2" type="Node3D" parent="TreeHall"]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 9.3, 1.15, -14.98)
+script = ExtResource("20_prop")
+kind = 21
+casts_shadow = false
+
+[node name="Candelabra1" type="Node3D" parent="TreeHall"]
+transform = Transform3D(0.0, 0, 1.0, 0, 1, 0, -1.0, 0, 0.0, -13.9, 0, 1.3)
+script = ExtResource("20_prop")
+kind = 20
+
+[node name="Candelabra2" type="Node3D" parent="TreeHall"]
+transform = Transform3D(0.0, 0, 1.0, 0, 1, 0, -1.0, 0, 0.0, -13.9, 0, 6.7)
+script = ExtResource("20_prop")
+kind = 20
 
 [node name="CandyCane1" type="Node3D" parent="TreeHall"]
 transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, -13.3, 0, -13.3)
@@ -573,6 +698,14 @@ script = ExtResource("21_gift")
 size = 1.0
 variant = 0
 
+[node name="SnowHeap1" type="Node3D" parent="TreeHall"]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 12.8, 0, -6)
+script = ExtResource("26_heap")
+
+[node name="SnowHeap2" type="Node3D" parent="TreeHall"]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, -12.8, 0, -7.5)
+script = ExtResource("26_heap")
+
 [node name="Wave1" type="Node3D" parent="TreeHall"]
 script = ExtResource("10_wave")
 
@@ -661,29 +794,789 @@ enemy_scene = ExtResource("13_heavy")
 transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 0, 0, -53.5)
 script = ExtResource("9_gate")
 
-[node name="Corridor2" type="Node3D" parent="."]
+[node name="StairHall1" type="Node3D" parent="."]
 transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 0, 0, -57)
+script = ExtResource("8_room")
+size = Vector2(8, 6)
+wall_style = 1
+door_south = true
+wall_color = Color(0.44, 0.47, 0.64, 1)
+
+[node name="Stairs1" type="Node3D" parent="." node_paths=PackedStringArray("destination")]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 0, 0, -55.6)
+script = ExtResource("25_stairs")
+destination = NodePath("../Floor2Arrival")
+floor_index = 2
+title_key = "FLOOR_2"
+background = Color(0.1, 0.055, 0.035, 1)
+ambient = Color(0.95, 0.66, 0.46, 1)
+ambient_energy = 0.55
+sun_color = Color(1.0, 0.74, 0.5, 1)
+sun_energy = 0.6
+
+[node name="Slab2" type="StaticBody3D" parent="." groups=["indoors"]]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 120, -0.5, -17)
+
+[node name="Shape" type="CollisionShape3D" parent="Slab2"]
+shape = SubResource("Shape_slab2")
+
+[node name="Mesh" type="MeshInstance3D" parent="Slab2"]
+mesh = SubResource("Mesh_slab2")
+
+[node name="Floor2Arrival" type="Marker3D" parent="." groups=["indoors"]]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 120, 0, 7.4)
+
+[node name="Landing2" type="Node3D" parent="." groups=["indoors"]]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 120, 0, 6)
+script = ExtResource("8_room")
+size = Vector2(8, 6)
+floor_color_b = Color(0.66, 0.52, 0.38, 1)
+wall_style = 2
+floor_style = 4
+door_north = true
+floor_color = Color(0.78, 0.64, 0.48, 1)
+wall_color = Color(0.74, 0.55, 0.4, 1)
+
+[node name="Gate3" type="StaticBody3D" parent="." groups=["indoors"]]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 120, 0, 2.5)
+script = ExtResource("9_gate")
+starts_open = true
+
+[node name="Pantry" type="Node3D" parent="." node_paths=PackedStringArray("entry_gate", "exit_gate") groups=["indoors"]]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 120, 0, -14)
+script = ExtResource("7_zone")
+title_key = "ZONE_PANTRY"
+goal_key = "ZONE_PANTRY_GOAL"
+trigger_size = Vector2(26, 26)
+entry_gate = NodePath("../Gate3")
+exit_gate = NodePath("../Gate4")
+start_delay = 1.2
+
+[node name="Room" type="Node3D" parent="Pantry"]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 0, 0, 0)
+script = ExtResource("8_room")
+size = Vector2(32, 32)
+floor_color_b = Color(0.66, 0.52, 0.38, 1)
+wall_style = 2
+floor_style = 4
+door_north = true
+door_south = true
+floor_color = Color(0.78, 0.64, 0.48, 1)
+wall_color = Color(0.74, 0.55, 0.4, 1)
+
+[node name="FrozenMilk" type="Area3D" parent="Pantry"]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 0, 0, -2)
+script = ExtResource("4_surface")
+profile = ExtResource("5_ice")
+size = Vector2(10, 7)
+
+[node name="FlourDrift" type="Area3D" parent="Pantry"]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, -10, 0, 8)
+script = ExtResource("4_surface")
+profile = ExtResource("6_drift")
+size = Vector2(6, 5)
+surface_priority = 2
+
+[node name="ShelfNorth1" type="Node3D" parent="Pantry"]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, -9, 0, -15.4)
+script = ExtResource("20_prop")
+kind = 16
+variant = 1
+length = 9.0
+
+[node name="ShelfNorth2" type="Node3D" parent="Pantry"]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 9, 0, -15.4)
+script = ExtResource("20_prop")
+kind = 16
+variant = 2
+length = 9.0
+
+[node name="ShelfSide1" type="Node3D" parent="Pantry"]
+transform = Transform3D(0.0, 0, 1.0, 0, 1, 0, -1.0, 0, 0.0, -15.4, 0, -7)
+script = ExtResource("20_prop")
+kind = 16
+variant = 3
+length = 6.0
+
+[node name="ShelfSide2" type="Node3D" parent="Pantry"]
+transform = Transform3D(0.0, 0, 1.0, 0, 1, 0, -1.0, 0, 0.0, -15.4, 0, 5)
+script = ExtResource("20_prop")
+kind = 16
+variant = 4
+length = 6.0
+
+[node name="ShelfSide3" type="Node3D" parent="Pantry"]
+transform = Transform3D(0.0, 0, -1.0, 0, 1, 0, 1.0, 0, 0.0, 15.4, 0, -7)
+script = ExtResource("20_prop")
+kind = 16
+variant = 5
+length = 6.0
+
+[node name="ShelfSide4" type="Node3D" parent="Pantry"]
+transform = Transform3D(0.0, 0, -1.0, 0, 1, 0, 1.0, 0, 0.0, 15.4, 0, 5)
+script = ExtResource("20_prop")
+kind = 16
+variant = 6
+length = 6.0
+
+[node name="Barrel1" type="Node3D" parent="Pantry"]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, -12.5, 0, -12.5)
+script = ExtResource("20_prop")
+kind = 14
+variant = 1
+
+[node name="Barrel2" type="Node3D" parent="Pantry"]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 12.6, 0, -12.4)
+script = ExtResource("20_prop")
+kind = 14
+
+[node name="Barrel3" type="Node3D" parent="Pantry"]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, -12.8, 0, 12.6)
+script = ExtResource("20_prop")
+kind = 14
+
+[node name="Barrel4" type="Node3D" parent="Pantry"]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 6.5, 0, 9.5)
+script = ExtResource("20_prop")
+kind = 14
+variant = 1
+
+[node name="Sack1" type="Node3D" parent="Pantry"]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, -5.5, 0, -12.8)
+script = ExtResource("20_prop")
+kind = 15
+variant = 1
+
+[node name="Sack2" type="Node3D" parent="Pantry"]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 12.6, 0, 12.5)
+script = ExtResource("20_prop")
+kind = 15
+variant = 2
+
+[node name="Sack3" type="Node3D" parent="Pantry"]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, -3.5, 0, 12.8)
+script = ExtResource("20_prop")
+kind = 15
+variant = 3
+
+[node name="Cheese1" type="Node3D" parent="Pantry"]
+transform = Transform3D(0.642788, 0, 0.766044, 0, 1, 0, -0.766044, 0, 0.642788, 9.5, 0, -6.5)
+script = ExtResource("20_prop")
+kind = 9
+
+[node name="Cheese2" type="Node3D" parent="Pantry"]
+transform = Transform3D(-0.173648, 0, 0.984808, 0, 1, 0, -0.984808, 0, -0.173648, -9.0, 0, 1.5)
+script = ExtResource("20_prop")
+kind = 9
+variant = 1
+
+[node name="Fireplace" type="Node3D" parent="Pantry"]
+transform = Transform3D(0.0, 0, -1.0, 0, 1, 0, 1.0, 0, 0.0, 15.0, 0, 11.5)
+script = ExtResource("20_prop")
+kind = 4
+
+[node name="Window1" type="Node3D" parent="Pantry"]
+transform = Transform3D(0.0, 0, 1.0, 0, 1, 0, -1.0, 0, 0.0, -15.98, 0, -13.0)
+script = ExtResource("20_prop")
+kind = 19
+casts_shadow = false
+variant = 1
+
+[node name="Window2" type="Node3D" parent="Pantry"]
+transform = Transform3D(0.0, 0, 1.0, 0, 1, 0, -1.0, 0, 0.0, -15.98, 0, -1.0)
+script = ExtResource("20_prop")
+kind = 19
+casts_shadow = false
+variant = 1
+
+[node name="Chillies" type="Node3D" parent="Pantry"]
+transform = Transform3D(0.0, 0, 1.0, 0, 1, 0, -1.0, 0, 0.0, -15.95, 1.98, 12.0)
+script = ExtResource("20_prop")
+kind = 12
+variant = 1
+length = 7.0
+
+[node name="Sconce1" type="Node3D" parent="Pantry"]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, -4.25, 1.15, -15.98)
+script = ExtResource("20_prop")
+kind = 20
+casts_shadow = false
+variant = 1
+
+[node name="Sconce2" type="Node3D" parent="Pantry"]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 4.25, 1.15, -15.98)
+script = ExtResource("20_prop")
+kind = 20
+casts_shadow = false
+variant = 1
+
+[node name="Candles1" type="Node3D" parent="Pantry"]
+transform = Transform3D(0.34202, 0, 0.939693, 0, 1, 0, -0.939693, 0, 0.34202, -12.5, 1.0, -12.5)
+script = ExtResource("20_prop")
+kind = 20
+casts_shadow = false
+variant = 2
+
+[node name="Candles2" type="Node3D" parent="Pantry"]
+transform = Transform3D(-0.766044, 0, 0.642788, 0, 1, 0, -0.642788, 0, -0.766044, -12.8, 1.0, 12.6)
+script = ExtResource("20_prop")
+kind = 20
+casts_shadow = false
+variant = 2
+
+[node name="Candles3" type="Node3D" parent="Pantry"]
+transform = Transform3D(-0.866025, 0, -0.5, 0, 1, 0, 0.5, 0, -0.866025, 6.5, 1.0, 9.5)
+script = ExtResource("20_prop")
+kind = 20
+casts_shadow = false
+variant = 2
+
+[node name="RagRug" type="Node3D" parent="Pantry"]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 0, 0, 9.5)
+script = ExtResource("20_prop")
+kind = 6
+variant = 3
+length = 4.2
+depth = 2.6
+
+[node name="RagRugFire" type="Node3D" parent="Pantry"]
+transform = Transform3D(0.0, 0, 1.0, 0, 1, 0, -1.0, 0, 0.0, 13.0, 0, 11.5)
+script = ExtResource("20_prop")
+kind = 6
+variant = 3
+length = 3.2
+depth = 2.0
+
+[node name="Lamp1" type="Node3D" parent="Pantry"]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, -6, 0, 14)
+script = ExtResource("20_prop")
+kind = 1
+
+[node name="Lamp2" type="Node3D" parent="Pantry"]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 6, 0, 14)
+script = ExtResource("20_prop")
+kind = 1
+
+[node name="Lamp3" type="Node3D" parent="Pantry"]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 0, 0, -13.5)
+script = ExtResource("20_prop")
+kind = 1
+
+[node name="NutPile1" type="Node3D" parent="Pantry"]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, -6.5, 0, 6.5)
+script = ExtResource("27_nuts")
+
+[node name="NutPile2" type="Node3D" parent="Pantry"]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 7.0, 0, -9.5)
+script = ExtResource("27_nuts")
+
+[node name="SnowHeap1" type="Node3D" parent="Pantry"]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, -13.2, 0, -2.0)
+script = ExtResource("26_heap")
+
+[node name="SnowHeap2" type="Node3D" parent="Pantry"]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 13.0, 0, 3.0)
+script = ExtResource("26_heap")
+
+[node name="Wave1" type="Node3D" parent="Pantry"]
+script = ExtResource("10_wave")
+
+[node name="Scout1" type="Marker3D" parent="Pantry/Wave1"]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, -8, 0, -10)
+script = ExtResource("11_spawn")
+enemy_scene = ExtResource("12_scout")
+
+[node name="Scout2" type="Marker3D" parent="Pantry/Wave1"]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 8, 0, -10)
+script = ExtResource("11_spawn")
+enemy_scene = ExtResource("12_scout")
+
+[node name="Scout3" type="Marker3D" parent="Pantry/Wave1"]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 0, 0, -12)
+script = ExtResource("11_spawn")
+enemy_scene = ExtResource("12_scout")
+
+[node name="Shooter4" type="Marker3D" parent="Pantry/Wave1"]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, -12, 0, -12)
+script = ExtResource("11_spawn")
+enemy_scene = ExtResource("24_shooter")
+
+[node name="Shooter5" type="Marker3D" parent="Pantry/Wave1"]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 12, 0, -12)
+script = ExtResource("11_spawn")
+enemy_scene = ExtResource("24_shooter")
+
+[node name="Wave2" type="Node3D" parent="Pantry"]
+script = ExtResource("10_wave")
+
+[node name="Heavy1" type="Marker3D" parent="Pantry/Wave2"]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 0, 0, -10)
+script = ExtResource("11_spawn")
+enemy_scene = ExtResource("13_heavy")
+
+[node name="Scout2" type="Marker3D" parent="Pantry/Wave2"]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, -12, 0, 0)
+script = ExtResource("11_spawn")
+enemy_scene = ExtResource("12_scout")
+
+[node name="Scout3" type="Marker3D" parent="Pantry/Wave2"]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 12, 0, 0)
+script = ExtResource("11_spawn")
+enemy_scene = ExtResource("12_scout")
+
+[node name="Shooter4" type="Marker3D" parent="Pantry/Wave2"]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, -12, 0, -13)
+script = ExtResource("11_spawn")
+enemy_scene = ExtResource("24_shooter")
+
+[node name="Shooter5" type="Marker3D" parent="Pantry/Wave2"]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 12, 0, -13)
+script = ExtResource("11_spawn")
+enemy_scene = ExtResource("24_shooter")
+
+[node name="Scout6" type="Marker3D" parent="Pantry/Wave2"]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 0, 0, -13)
+script = ExtResource("11_spawn")
+enemy_scene = ExtResource("12_scout")
+
+[node name="Wave3" type="Node3D" parent="Pantry"]
+script = ExtResource("10_wave")
+
+[node name="Heavy1" type="Marker3D" parent="Pantry/Wave3"]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, -8, 0, -10)
+script = ExtResource("11_spawn")
+enemy_scene = ExtResource("13_heavy")
+
+[node name="Heavy2" type="Marker3D" parent="Pantry/Wave3"]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 8, 0, -10)
+script = ExtResource("11_spawn")
+enemy_scene = ExtResource("13_heavy")
+
+[node name="Shooter3" type="Marker3D" parent="Pantry/Wave3"]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 0, 0, -13)
+script = ExtResource("11_spawn")
+enemy_scene = ExtResource("24_shooter")
+
+[node name="Shooter4" type="Marker3D" parent="Pantry/Wave3"]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, -13, 0, 4)
+script = ExtResource("11_spawn")
+enemy_scene = ExtResource("24_shooter")
+
+[node name="Shooter5" type="Marker3D" parent="Pantry/Wave3"]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 13, 0, 4)
+script = ExtResource("11_spawn")
+enemy_scene = ExtResource("24_shooter")
+
+[node name="Scout6" type="Marker3D" parent="Pantry/Wave3"]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, -4, 0, -12)
+script = ExtResource("11_spawn")
+enemy_scene = ExtResource("12_scout")
+
+[node name="Scout7" type="Marker3D" parent="Pantry/Wave3"]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 4, 0, -12)
+script = ExtResource("11_spawn")
+enemy_scene = ExtResource("12_scout")
+
+[node name="Gate4" type="StaticBody3D" parent="." groups=["indoors"]]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 120, 0, -30.5)
+script = ExtResource("9_gate")
+
+[node name="Vault" type="Node3D" parent="." groups=["indoors"]]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 120, 0, -36)
+script = ExtResource("8_room")
+size = Vector2(8, 10)
+wall_style = 1
+door_south = true
+floor_color = Color(0.4, 0.32, 0.26, 1)
+wall_color = Color(0.62, 0.46, 0.36, 1)
+
+[node name="VaultNuts1" type="Node3D" parent="." groups=["indoors"]]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 117.6, 0, -32.0)
+script = ExtResource("27_nuts")
+
+[node name="VaultNuts2" type="Node3D" parent="." groups=["indoors"]]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 122.4, 0, -32.0)
+script = ExtResource("27_nuts")
+
+[node name="CrackedWall" type="StaticBody3D" parent="." groups=["indoors"]]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 120, 0, -34.6)
+script = ExtResource("28_cracked")
+width = 8.0
+
+[node name="Stairs2" type="Node3D" parent="." node_paths=PackedStringArray("destination") groups=["indoors"]]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 120, 0, -37.2)
+script = ExtResource("25_stairs")
+destination = NodePath("../Floor3Arrival")
+floor_index = 3
+title_key = "FLOOR_3"
+background = Color(0.035, 0.035, 0.1, 1)
+ambient = Color(0.5, 0.52, 0.98, 1)
+ambient_energy = 0.5
+sun_color = Color(0.72, 0.78, 1.0, 1)
+sun_energy = 0.7
+
+[node name="Slab3" type="StaticBody3D" parent="." groups=["indoors"]]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 240, -0.5, -34)
+
+[node name="Shape" type="CollisionShape3D" parent="Slab3"]
+shape = SubResource("Shape_slab3")
+
+[node name="Mesh" type="MeshInstance3D" parent="Slab3"]
+mesh = SubResource("Mesh_slab3")
+
+[node name="Floor3Arrival" type="Marker3D" parent="." groups=["indoors"]]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 240, 0, 7.4)
+
+[node name="Landing3" type="Node3D" parent="." groups=["indoors"]]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 240, 0, 6)
+script = ExtResource("8_room")
+size = Vector2(8, 6)
+floor_color_b = Color(0.4, 0.45, 0.6, 1)
+wall_style = 1
+floor_style = 5
+door_north = true
+floor_color = Color(0.88, 0.86, 0.82, 1)
+wall_color = Color(0.46, 0.52, 0.7, 1)
+
+[node name="Gate5" type="StaticBody3D" parent="." groups=["indoors"]]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 240, 0, 2.5)
+script = ExtResource("9_gate")
+starts_open = true
+
+[node name="Gallery" type="Node3D" parent="." node_paths=PackedStringArray("entry_gate", "exit_gate") groups=["indoors"]]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 240, 0, -15)
+script = ExtResource("7_zone")
+title_key = "ZONE_GALLERY"
+goal_key = "ZONE_GALLERY_GOAL"
+trigger_size = Vector2(24, 28)
+entry_gate = NodePath("../Gate5")
+exit_gate = NodePath("../Gate6")
+start_delay = 1.2
+
+[node name="Room" type="Node3D" parent="Gallery"]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 0, 0, 0)
+script = ExtResource("8_room")
+size = Vector2(30, 34)
+floor_color_b = Color(0.4, 0.45, 0.6, 1)
+wall_style = 2
+floor_style = 5
+door_north = true
+door_south = true
+floor_color = Color(0.88, 0.86, 0.82, 1)
+wall_color = Color(0.46, 0.52, 0.7, 1)
+
+[node name="Pendulum1" type="Node3D" parent="Gallery"]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, -6, 0, 7)
+script = ExtResource("29_pendulum")
+phase = 0.0
+
+[node name="Pendulum2" type="Node3D" parent="Gallery"]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 6, 0, 7)
+script = ExtResource("29_pendulum")
+phase = 3.14
+
+[node name="Pendulum3" type="Node3D" parent="Gallery"]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 0, 0, -3)
+script = ExtResource("29_pendulum")
+phase = 1.57
+
+[node name="Pendulum4" type="Node3D" parent="Gallery"]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, -6, 0, -12)
+script = ExtResource("29_pendulum")
+phase = 0.8
+
+[node name="Pendulum5" type="Node3D" parent="Gallery"]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 6, 0, -12)
+script = ExtResource("29_pendulum")
+phase = 2.4
+
+[node name="Clock1" type="Node3D" parent="Gallery"]
+transform = Transform3D(0.0, 0, 1.0, 0, 1, 0, -1.0, 0, 0.0, -14.4, 0, -13)
+script = ExtResource("20_prop")
+kind = 17
+
+[node name="Clock2" type="Node3D" parent="Gallery"]
+transform = Transform3D(0.0, 0, 1.0, 0, 1, 0, -1.0, 0, 0.0, -14.4, 0, -1)
+script = ExtResource("20_prop")
+kind = 17
+
+[node name="Clock3" type="Node3D" parent="Gallery"]
+transform = Transform3D(0.0, 0, 1.0, 0, 1, 0, -1.0, 0, 0.0, -14.4, 0, 11)
+script = ExtResource("20_prop")
+kind = 17
+
+[node name="Clock4" type="Node3D" parent="Gallery"]
+transform = Transform3D(0.0, 0, -1.0, 0, 1, 0, 1.0, 0, 0.0, 14.4, 0, -13)
+script = ExtResource("20_prop")
+kind = 17
+
+[node name="Clock5" type="Node3D" parent="Gallery"]
+transform = Transform3D(0.0, 0, -1.0, 0, 1, 0, 1.0, 0, 0.0, 14.4, 0, -1)
+script = ExtResource("20_prop")
+kind = 17
+
+[node name="Clock6" type="Node3D" parent="Gallery"]
+transform = Transform3D(0.0, 0, -1.0, 0, 1, 0, 1.0, 0, 0.0, 14.4, 0, 11)
+script = ExtResource("20_prop")
+kind = 17
+
+[node name="Clock7" type="Node3D" parent="Gallery"]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, -7, 0, -16.4)
+script = ExtResource("20_prop")
+kind = 17
+
+[node name="Clock8" type="Node3D" parent="Gallery"]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 7, 0, -16.4)
+script = ExtResource("20_prop")
+kind = 17
+
+[node name="Lamp1" type="Node3D" parent="Gallery"]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, -11, 0, 15)
+script = ExtResource("20_prop")
+kind = 1
+
+[node name="Lamp2" type="Node3D" parent="Gallery"]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 11, 0, 15)
+script = ExtResource("20_prop")
+kind = 1
+
+[node name="Lamp3" type="Node3D" parent="Gallery"]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, -11, 0, -15.5)
+script = ExtResource("20_prop")
+kind = 1
+
+[node name="Lamp4" type="Node3D" parent="Gallery"]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 11, 0, -15.5)
+script = ExtResource("20_prop")
+kind = 1
+
+[node name="Runner" type="Node3D" parent="Gallery"]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 0, 0, 13.5)
+script = ExtResource("20_prop")
+kind = 6
+variant = 5
+length = 3.2
+depth = 5.0
+
+[node name="WindowWest1" type="Node3D" parent="Gallery"]
+transform = Transform3D(0.0, 0, 1.0, 0, 1, 0, -1.0, 0, 0.0, -14.98, 0, -7.0)
+script = ExtResource("20_prop")
+kind = 19
+casts_shadow = false
+
+[node name="WindowWest2" type="Node3D" parent="Gallery"]
+transform = Transform3D(0.0, 0, 1.0, 0, 1, 0, -1.0, 0, 0.0, -14.98, 0, 5.0)
+script = ExtResource("20_prop")
+kind = 19
+casts_shadow = false
+
+[node name="WindowNorth1" type="Node3D" parent="Gallery"]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, -12.6, 0, -16.98)
+script = ExtResource("20_prop")
+kind = 19
+casts_shadow = false
+
+[node name="WindowNorth2" type="Node3D" parent="Gallery"]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, -4.9, 0, -16.98)
+script = ExtResource("20_prop")
+kind = 19
+casts_shadow = false
+
+[node name="WindowNorth3" type="Node3D" parent="Gallery"]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 4.9, 0, -16.98)
+script = ExtResource("20_prop")
+kind = 19
+casts_shadow = false
+
+[node name="WindowNorth4" type="Node3D" parent="Gallery"]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 12.6, 0, -16.98)
+script = ExtResource("20_prop")
+kind = 19
+casts_shadow = false
+
+[node name="TinselWestN" type="Node3D" parent="Gallery"]
+transform = Transform3D(0.0, 0, 1.0, 0, 1, 0, -1.0, 0, 0.0, -14.95, 1.98, -7.0)
+script = ExtResource("20_prop")
+kind = 12
+variant = 2
+length = 10.0
+
+[node name="TinselWestS" type="Node3D" parent="Gallery"]
+transform = Transform3D(0.0, 0, 1.0, 0, 1, 0, -1.0, 0, 0.0, -14.95, 1.98, 5.0)
+script = ExtResource("20_prop")
+kind = 12
+variant = 2
+length = 10.0
+
+[node name="TinselNorthW" type="Node3D" parent="Gallery"]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, -11.3, 1.98, -16.95)
+script = ExtResource("20_prop")
+kind = 12
+variant = 2
+length = 6.6
+
+[node name="TinselNorthE" type="Node3D" parent="Gallery"]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 11.3, 1.98, -16.95)
+script = ExtResource("20_prop")
+kind = 12
+variant = 2
+length = 6.6
+
+[node name="Polished" type="Area3D" parent="Gallery"]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 0, 0, -8)
+script = ExtResource("4_surface")
+profile = ExtResource("5_ice")
+size = Vector2(8, 8)
+
+[node name="SnowHeap1" type="Node3D" parent="Gallery"]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, -12.5, 0, 4.5)
+script = ExtResource("26_heap")
+
+[node name="SnowHeap2" type="Node3D" parent="Gallery"]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 12.5, 0, -7.0)
+script = ExtResource("26_heap")
+
+[node name="Wave1" type="Node3D" parent="Gallery"]
+script = ExtResource("10_wave")
+
+[node name="Scout1" type="Marker3D" parent="Gallery/Wave1"]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, -10, 0, -12)
+script = ExtResource("11_spawn")
+enemy_scene = ExtResource("12_scout")
+
+[node name="Scout2" type="Marker3D" parent="Gallery/Wave1"]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 10, 0, -12)
+script = ExtResource("11_spawn")
+enemy_scene = ExtResource("12_scout")
+
+[node name="Shooter3" type="Marker3D" parent="Gallery/Wave1"]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, -12, 0, -14)
+script = ExtResource("11_spawn")
+enemy_scene = ExtResource("24_shooter")
+
+[node name="Shooter4" type="Marker3D" parent="Gallery/Wave1"]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 12, 0, -14)
+script = ExtResource("11_spawn")
+enemy_scene = ExtResource("24_shooter")
+
+[node name="Scout5" type="Marker3D" parent="Gallery/Wave1"]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 0, 0, -14)
+script = ExtResource("11_spawn")
+enemy_scene = ExtResource("12_scout")
+
+[node name="Wave2" type="Node3D" parent="Gallery"]
+script = ExtResource("10_wave")
+
+[node name="Heavy1" type="Marker3D" parent="Gallery/Wave2"]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, -6, 0, -14)
+script = ExtResource("11_spawn")
+enemy_scene = ExtResource("13_heavy")
+
+[node name="Heavy2" type="Marker3D" parent="Gallery/Wave2"]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 6, 0, -14)
+script = ExtResource("11_spawn")
+enemy_scene = ExtResource("13_heavy")
+
+[node name="Shooter3" type="Marker3D" parent="Gallery/Wave2"]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, -12, 0, -6)
+script = ExtResource("11_spawn")
+enemy_scene = ExtResource("24_shooter")
+
+[node name="Shooter4" type="Marker3D" parent="Gallery/Wave2"]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 12, 0, -6)
+script = ExtResource("11_spawn")
+enemy_scene = ExtResource("24_shooter")
+
+[node name="Scout5" type="Marker3D" parent="Gallery/Wave2"]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 0, 0, -15)
+script = ExtResource("11_spawn")
+enemy_scene = ExtResource("12_scout")
+
+[node name="Scout6" type="Marker3D" parent="Gallery/Wave2"]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, -10, 0, 4)
+script = ExtResource("11_spawn")
+enemy_scene = ExtResource("12_scout")
+
+[node name="Scout7" type="Marker3D" parent="Gallery/Wave2"]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 10, 0, 4)
+script = ExtResource("11_spawn")
+enemy_scene = ExtResource("12_scout")
+
+[node name="Wave3" type="Node3D" parent="Gallery"]
+script = ExtResource("10_wave")
+
+[node name="Heavy1" type="Marker3D" parent="Gallery/Wave3"]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 0, 0, -15)
+script = ExtResource("11_spawn")
+enemy_scene = ExtResource("13_heavy")
+
+[node name="Shooter2" type="Marker3D" parent="Gallery/Wave3"]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, -12, 0, -15)
+script = ExtResource("11_spawn")
+enemy_scene = ExtResource("24_shooter")
+
+[node name="Shooter3" type="Marker3D" parent="Gallery/Wave3"]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 12, 0, -15)
+script = ExtResource("11_spawn")
+enemy_scene = ExtResource("24_shooter")
+
+[node name="Shooter4" type="Marker3D" parent="Gallery/Wave3"]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 0, 0, -16)
+script = ExtResource("11_spawn")
+enemy_scene = ExtResource("24_shooter")
+
+[node name="Scout5" type="Marker3D" parent="Gallery/Wave3"]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, -12, 0, 0)
+script = ExtResource("11_spawn")
+enemy_scene = ExtResource("12_scout")
+
+[node name="Scout6" type="Marker3D" parent="Gallery/Wave3"]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 12, 0, 0)
+script = ExtResource("11_spawn")
+enemy_scene = ExtResource("12_scout")
+
+[node name="Scout7" type="Marker3D" parent="Gallery/Wave3"]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, -9, 0, -9)
+script = ExtResource("11_spawn")
+enemy_scene = ExtResource("12_scout")
+
+[node name="Scout8" type="Marker3D" parent="Gallery/Wave3"]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 9, 0, -9)
+script = ExtResource("11_spawn")
+enemy_scene = ExtResource("12_scout")
+
+[node name="Gate6" type="StaticBody3D" parent="." groups=["indoors"]]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 240, 0, -32.5)
+script = ExtResource("9_gate")
+
+[node name="Corridor3" type="Node3D" parent="." groups=["indoors"]]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 240, 0, -36)
 script = ExtResource("8_room")
 size = Vector2(8, 6)
 wall_style = 1
 door_north = true
 door_south = true
-wall_color = Color(0.62, 0.66, 0.8, 1)
+wall_color = Color(0.46, 0.52, 0.7, 1)
+
+[node name="Gate7" type="StaticBody3D" parent="." groups=["indoors"]]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 240, 0, -39.5)
+script = ExtResource("9_gate")
+starts_open = true
 
 [node name="ThroneRoom" type="Node3D" parent="." node_paths=PackedStringArray("entry_gate") groups=["indoors"]]
-transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 0, 0, -76)
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 240, 0, -57)
 script = ExtResource("7_zone")
 title_key = "ZONE_THRONE"
 goal_key = "ZONE_THRONE_GOAL"
-trigger_size = Vector2(24, 22)
+trigger_size = Vector2(28, 26)
 trigger_offset = Vector3(0, 0, -1)
-entry_gate = NodePath("../Gate2")
+entry_gate = NodePath("../Gate7")
 start_delay = 1.0
 
 [node name="Room" type="Node3D" parent="ThroneRoom"]
 transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 0, 0, 0)
 script = ExtResource("8_room")
-size = Vector2(30, 30)
+size = Vector2(34, 34)
 wall_style = 1
 floor_style = 2
 door_south = true
@@ -691,15 +1584,15 @@ floor_color = Color(0.42, 0.36, 0.5, 1)
 wall_color = Color(0.4, 0.37, 0.48, 1)
 
 [node name="RunnerDoor" type="Node3D" parent="ThroneRoom"]
-transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 0, 0, 10.4)
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 0, 0, 12.2)
 script = ExtResource("20_prop")
 kind = 6
 variant = 2
 length = 3.2
-depth = 6.4
+depth = 8.0
 
 [node name="RunnerThrone" type="Node3D" parent="ThroneRoom"]
-transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 0, 0, -8.6)
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 0, 0, -10.2)
 script = ExtResource("20_prop")
 kind = 6
 variant = 2
@@ -710,124 +1603,132 @@ depth = 3.0
 transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 0, 0, 0)
 script = ExtResource("4_surface")
 profile = ExtResource("5_ice")
-size = Vector2(14, 14)
+size = Vector2(15, 15)
 
 [node name="Throne" type="Node3D" parent="ThroneRoom"]
-transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 0, 0, -12.2)
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 0, 0, -14.2)
 script = ExtResource("20_prop")
 kind = 11
 
 [node name="Brazier1" type="Node3D" parent="ThroneRoom"]
-transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, -8.5, 0, -4.5)
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, -9.6, 0, -5.1)
 script = ExtResource("20_prop")
 kind = 8
 
 [node name="Brazier2" type="Node3D" parent="ThroneRoom"]
-transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 8.5, 0, -4.5)
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 9.6, 0, -5.1)
 script = ExtResource("20_prop")
 kind = 8
 
 [node name="Brazier3" type="Node3D" parent="ThroneRoom"]
-transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, -8.5, 0, 8.5)
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, -9.6, 0, 9.6)
 script = ExtResource("20_prop")
 kind = 8
 
 [node name="Brazier4" type="Node3D" parent="ThroneRoom"]
-transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 8.5, 0, 8.5)
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 9.6, 0, 9.6)
 script = ExtResource("20_prop")
 kind = 8
 
 [node name="Brazier5" type="Node3D" parent="ThroneRoom"]
-transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, -4.2, 0, -11.5)
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, -4.7, 0, -13)
 script = ExtResource("20_prop")
 kind = 8
 
 [node name="Brazier6" type="Node3D" parent="ThroneRoom"]
-transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 4.2, 0, -11.5)
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 4.7, 0, -13)
 script = ExtResource("20_prop")
 kind = 8
 
 [node name="Banner1" type="Node3D" parent="ThroneRoom"]
-transform = Transform3D(0.0, 0, 1.0, 0, 1, 0, -1.0, 0, 0.0, -13.8, 0, -10.5)
+transform = Transform3D(0.0, 0, 1.0, 0, 1, 0, -1.0, 0, 0.0, -15.8, 0, -12)
 script = ExtResource("20_prop")
 kind = 7
 
 [node name="Banner2" type="Node3D" parent="ThroneRoom"]
-transform = Transform3D(0.0, 0, -1.0, 0, 1, 0, 1.0, 0, 0.0, 13.8, 0, -10.5)
+transform = Transform3D(0.0, 0, -1.0, 0, 1, 0, 1.0, 0, 0.0, 15.8, 0, -12)
 script = ExtResource("20_prop")
 kind = 7
 
 [node name="Banner3" type="Node3D" parent="ThroneRoom"]
-transform = Transform3D(0.0, 0, 1.0, 0, 1, 0, -1.0, 0, 0.0, -13.8, 0, -1.5)
+transform = Transform3D(0.0, 0, 1.0, 0, 1, 0, -1.0, 0, 0.0, -15.8, 0, -1.7)
 script = ExtResource("20_prop")
 kind = 7
 
 [node name="Banner4" type="Node3D" parent="ThroneRoom"]
-transform = Transform3D(0.0, 0, -1.0, 0, 1, 0, 1.0, 0, 0.0, 13.8, 0, -1.5)
+transform = Transform3D(0.0, 0, -1.0, 0, 1, 0, 1.0, 0, 0.0, 15.8, 0, -1.7)
 script = ExtResource("20_prop")
 kind = 7
 
 [node name="Banner5" type="Node3D" parent="ThroneRoom"]
-transform = Transform3D(0.0, 0, 1.0, 0, 1, 0, -1.0, 0, 0.0, -13.8, 0, 7.5)
+transform = Transform3D(0.0, 0, 1.0, 0, 1, 0, -1.0, 0, 0.0, -15.8, 0, 8.5)
 script = ExtResource("20_prop")
 kind = 7
 
 [node name="Banner6" type="Node3D" parent="ThroneRoom"]
-transform = Transform3D(0.0, 0, -1.0, 0, 1, 0, 1.0, 0, 0.0, 13.8, 0, 7.5)
+transform = Transform3D(0.0, 0, -1.0, 0, 1, 0, 1.0, 0, 0.0, 15.8, 0, 8.5)
 script = ExtResource("20_prop")
 kind = 7
 
 [node name="Cheese1" type="Node3D" parent="ThroneRoom"]
-transform = Transform3D(0.34202, 0, 0.939693, 0, 1, 0, -0.939693, 0, 0.34202, -12, 0, -12.8)
+transform = Transform3D(0.34202, 0, 0.939693, 0, 1, 0, -0.939693, 0, 0.34202, -13.6, 0, -14.5)
 script = ExtResource("20_prop")
 kind = 9
 
 [node name="Cheese2" type="Node3D" parent="ThroneRoom"]
-transform = Transform3D(-0.766044, 0, 0.642788, 0, 1, 0, -0.642788, 0, -0.766044, 12, 0, -12.8)
+transform = Transform3D(-0.766044, 0, 0.642788, 0, 1, 0, -0.642788, 0, -0.766044, 13.6, 0, -14.5)
 script = ExtResource("20_prop")
 kind = 9
 variant = 1
 
 [node name="Cheese3" type="Node3D" parent="ThroneRoom"]
-transform = Transform3D(-0.866025, 0, -0.5, 0, 1, 0, 0.5, 0, -0.866025, -12.6, 0, 12.4)
+transform = Transform3D(-0.866025, 0, -0.5, 0, 1, 0, 0.5, 0, -0.866025, -14.2, 0, 14.1)
 script = ExtResource("20_prop")
 kind = 9
 variant = 1
 
 [node name="Cheese4" type="Node3D" parent="ThroneRoom"]
-transform = Transform3D(0.173648, 0, -0.984808, 0, 1, 0, 0.984808, 0, 0.173648, 12.6, 0, 12.4)
+transform = Transform3D(0.173648, 0, -0.984808, 0, 1, 0, 0.984808, 0, 0.173648, 14.2, 0, 14.1)
 script = ExtResource("20_prop")
 kind = 9
 
 [node name="MouseHole1" type="Node3D" parent="ThroneRoom"]
-transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, -6, 0, -14.95)
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, -6.8, 0, -16.95)
 script = ExtResource("20_prop")
 kind = 10
 
 [node name="MouseHole2" type="Node3D" parent="ThroneRoom"]
-transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 6, 0, -14.95)
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 6.8, 0, -16.95)
 script = ExtResource("20_prop")
 kind = 10
 
 [node name="MouseHole3" type="Node3D" parent="ThroneRoom"]
-transform = Transform3D(0.0, 0, 1.0, 0, 1, 0, -1.0, 0, 0.0, -14.95, 0, -8)
+transform = Transform3D(0.0, 0, 1.0, 0, 1, 0, -1.0, 0, 0.0, -16.95, 0, -9)
 script = ExtResource("20_prop")
 kind = 10
 
 [node name="MouseHole4" type="Node3D" parent="ThroneRoom"]
-transform = Transform3D(0.0, 0, -1.0, 0, 1, 0, 1.0, 0, 0.0, 14.95, 0, -8)
+transform = Transform3D(0.0, 0, -1.0, 0, 1, 0, 1.0, 0, 0.0, 16.95, 0, -9)
 script = ExtResource("20_prop")
 kind = 10
 
 [node name="MouseHole5" type="Node3D" parent="ThroneRoom"]
-transform = Transform3D(0.0, 0, 1.0, 0, 1, 0, -1.0, 0, 0.0, -14.95, 0, 4)
+transform = Transform3D(0.0, 0, 1.0, 0, 1, 0, -1.0, 0, 0.0, -16.95, 0, 4.5)
 script = ExtResource("20_prop")
 kind = 10
 
 [node name="MouseHole6" type="Node3D" parent="ThroneRoom"]
-transform = Transform3D(0.0, 0, -1.0, 0, 1, 0, 1.0, 0, 0.0, 14.95, 0, 4)
+transform = Transform3D(0.0, 0, -1.0, 0, 1, 0, 1.0, 0, 0.0, 16.95, 0, 4.5)
 script = ExtResource("20_prop")
 kind = 10
+
+[node name="SnowHeap1" type="Node3D" parent="ThroneRoom"]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, -14.5, 0, 1.5)
+script = ExtResource("26_heap")
+
+[node name="SnowHeap2" type="Node3D" parent="ThroneRoom"]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 14.5, 0, 1.5)
+script = ExtResource("26_heap")
 
 [node name="Wave1" type="Node3D" parent="ThroneRoom"]
 script = ExtResource("10_wave")
@@ -842,18 +1743,18 @@ transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 10, 0, -8)
 script = ExtResource("11_spawn")
 enemy_scene = ExtResource("12_scout")
 
-[node name="Scout3" type="Marker3D" parent="ThroneRoom/Wave1"]
-transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, -10, 0, 4)
+[node name="Shooter3" type="Marker3D" parent="ThroneRoom/Wave1"]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, -12, 0, -12)
 script = ExtResource("11_spawn")
-enemy_scene = ExtResource("12_scout")
+enemy_scene = ExtResource("24_shooter")
 
-[node name="Scout4" type="Marker3D" parent="ThroneRoom/Wave1"]
-transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 10, 0, 4)
+[node name="Shooter4" type="Marker3D" parent="ThroneRoom/Wave1"]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 12, 0, -12)
 script = ExtResource("11_spawn")
-enemy_scene = ExtResource("12_scout")
+enemy_scene = ExtResource("24_shooter")
 
 [node name="Heavy5" type="Marker3D" parent="ThroneRoom/Wave1"]
-transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 0, 0, -9)
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 0, 0, -10)
 script = ExtResource("11_spawn")
 enemy_scene = ExtResource("13_heavy")
 
@@ -861,19 +1762,9 @@ enemy_scene = ExtResource("13_heavy")
 script = ExtResource("10_wave")
 
 [node name="King1" type="Marker3D" parent="ThroneRoom/Wave2"]
-transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 0, 0, -9)
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 0, 0, -10)
 script = ExtResource("11_spawn")
 enemy_scene = ExtResource("14_king")
-
-[node name="Scout2" type="Marker3D" parent="ThroneRoom/Wave2"]
-transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, -6, 0, -11)
-script = ExtResource("11_spawn")
-enemy_scene = ExtResource("12_scout")
-
-[node name="Scout3" type="Marker3D" parent="ThroneRoom/Wave2"]
-transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 6, 0, -11)
-script = ExtResource("11_spawn")
-enemy_scene = ExtResource("12_scout")
 
 [node name="ForestFir1" type="Node3D" parent="."]
 transform = Transform3D(0.48481, 0, 0.87462, 0, 1, 0, -0.87462, 0, 0.48481, -18.8, 0, 13.5)
@@ -1253,130 +2144,11 @@ script = ExtResource("20_prop")
 kind = 0
 casts_shadow = false
 
-[node name="ForestFir57" type="Node3D" parent="."]
-transform = Transform3D(-0.544639, 0, -0.838671, 0, 1, 0, 0.838671, 0, -0.544639, -18.8, 0, -71.5)
-script = ExtResource("20_prop")
-kind = 0
-casts_shadow = false
-variant = 1
-
-[node name="ForestFir58" type="Node3D" parent="."]
-transform = Transform3D(0.469472, 0, -0.882948, 0, 1, 0, 0.882948, 0, 0.469472, -23.1, 0, -72.0)
-script = ExtResource("20_prop")
-kind = 0
-casts_shadow = false
-variant = 2
-
-[node name="ForestFir59" type="Node3D" parent="."]
-transform = Transform3D(0.999848, 0, -0.017452, 0, 1, 0, 0.017452, 0, 0.999848, 19.4, 0, -70.0)
-script = ExtResource("20_prop")
-kind = 0
-casts_shadow = false
-variant = 3
-
-[node name="ForestFir60" type="Node3D" parent="."]
-transform = Transform3D(0.5, 0, 0.866025, 0, 1, 0, -0.866025, 0, 0.5, 23.7, 0, -70.5)
-script = ExtResource("20_prop")
-kind = 0
-casts_shadow = false
-
-[node name="ForestFir61" type="Node3D" parent="."]
-transform = Transform3D(-0.515038, 0, 0.857167, 0, 1, 0, -0.857167, 0, -0.515038, -18.8, 0, -76.5)
-script = ExtResource("20_prop")
-kind = 0
-casts_shadow = false
-variant = 1
-
-[node name="ForestFir62" type="Node3D" parent="."]
-transform = Transform3D(-0.999391, 0, -0.034899, 0, 1, 0, 0.034899, 0, -0.999391, -23.1, 0, -77.0)
-script = ExtResource("20_prop")
-kind = 0
-casts_shadow = false
-variant = 2
-
-[node name="ForestFir63" type="Node3D" parent="."]
-transform = Transform3D(-0.45399, 0, -0.891007, 0, 1, 0, 0.891007, 0, -0.45399, 19.4, 0, -75.0)
-script = ExtResource("20_prop")
-kind = 0
-casts_shadow = false
-variant = 3
-
-[node name="ForestFir64" type="Node3D" parent="."]
-transform = Transform3D(0.559193, 0, -0.829038, 0, 1, 0, 0.829038, 0, 0.559193, 23.7, 0, -75.5)
-script = ExtResource("20_prop")
-kind = 0
-casts_shadow = false
-
-[node name="ForestFir65" type="Node3D" parent="."]
-transform = Transform3D(0.996195, 0, 0.087156, 0, 1, 0, -0.087156, 0, 0.996195, -18.8, 0, -81.5)
-script = ExtResource("20_prop")
-kind = 0
-casts_shadow = false
-variant = 1
-
-[node name="ForestFir66" type="Node3D" parent="."]
-transform = Transform3D(0.406737, 0, 0.913545, 0, 1, 0, -0.913545, 0, 0.406737, 19.4, 0, -80.0)
-script = ExtResource("20_prop")
-kind = 0
-casts_shadow = false
-variant = 2
-
-[node name="ForestFir67" type="Node3D" parent="."]
-transform = Transform3D(-0.601815, 0, 0.798636, 0, 1, 0, -0.798636, 0, -0.601815, -18.8, 0, -86.5)
-script = ExtResource("20_prop")
-kind = 0
-casts_shadow = false
-variant = 3
-
-[node name="ForestFir68" type="Node3D" parent="."]
-transform = Transform3D(-0.990268, 0, -0.139173, 0, 1, 0, 0.139173, 0, -0.990268, -23.1, 0, -87.0)
-script = ExtResource("20_prop")
-kind = 0
-casts_shadow = false
-
-[node name="ForestFir69" type="Node3D" parent="."]
-transform = Transform3D(-0.358368, 0, -0.93358, 0, 1, 0, 0.93358, 0, -0.358368, 19.4, 0, -85.0)
-script = ExtResource("20_prop")
-kind = 0
-casts_shadow = false
-variant = 1
-
-[node name="ForestFir70" type="Node3D" parent="."]
-transform = Transform3D(0.642788, 0, -0.766044, 0, 1, 0, 0.766044, 0, 0.642788, 23.7, 0, -85.5)
-script = ExtResource("20_prop")
-kind = 0
-casts_shadow = false
-variant = 2
-
-[node name="ForestFir71" type="Node3D" parent="."]
-transform = Transform3D(0.981627, 0, 0.190809, 0, 1, 0, -0.190809, 0, 0.981627, -18.8, 0, -91.5)
-script = ExtResource("20_prop")
-kind = 0
-casts_shadow = false
-variant = 3
-
-[node name="ForestFir72" type="Node3D" parent="."]
-transform = Transform3D(0.309017, 0, 0.951057, 0, 1, 0, -0.951057, 0, 0.309017, -23.1, 0, -92.0)
-script = ExtResource("20_prop")
-kind = 0
-casts_shadow = false
-
-[node name="ForestFir73" type="Node3D" parent="."]
-transform = Transform3D(-0.681998, 0, 0.731354, 0, 1, 0, -0.731354, 0, -0.681998, 19.4, 0, -90.0)
-script = ExtResource("20_prop")
-kind = 0
-casts_shadow = false
-variant = 1
-
-[node name="ForestFir74" type="Node3D" parent="."]
-transform = Transform3D(-0.970296, 0, -0.241922, 0, 1, 0, 0.241922, 0, -0.970296, 23.7, 0, -90.5)
-script = ExtResource("20_prop")
-kind = 0
-casts_shadow = false
-variant = 2
-
 [node name="Player" parent="." instance=ExtResource("2_player")]
 transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 0, 0, 10)
+
+[node name="Atmosphere" type="Node3D" parent="."]
+script = ExtResource("30_atmosphere")
 
 [node name="HUD" parent="." instance=ExtResource("15_hud")]
 

@@ -1,13 +1,10 @@
-// The waltz metronome on the ground around the Nutcracker: a warm ring
-// closes in on the ink base ring exactly on each beat (bigger before "раз"),
-// pips show the streak, and everything turns gold when the Grand Waltz is
-// charged. Normal blending in ink and saturated colours: it has to read on
-// white snow, blue ice and dark floors alike.
 shader_type spatial;
 render_mode unshaded, blend_mix, depth_draw_never, cull_disabled, shadows_disabled, fog_disabled;
 
-uniform float phase = 0.0;
-uniform float next_downbeat = 0.0;
+uniform float phase_a = 0.0;
+uniform float phase_b = 0.0;
+uniform float downbeat_a = 0.0;
+uniform float downbeat_b = 0.0;
 uniform float pulse = 0.0;
 uniform float streak = 0.0;
 uniform float charged = 0.0;
@@ -26,8 +23,10 @@ void fragment() {
 	float target = 0.45;
 	float glow_on = max(charged, flash);
 	float base = ring(r, target, 0.035 + 0.02 * pulse + 0.03 * glow_on);
-	float incoming = ring(r, mix(0.95, target, phase), 0.025 + 0.015 * next_downbeat)
-		* smoothstep(0.1, 0.4, phase) * (1.0 - charged);
+	float incoming_a = ring(r, mix(1.0, target, phase_a), 0.025 + 0.015 * downbeat_a) * smoothstep(0.05, 0.35, phase_a);
+	float incoming_b = ring(r, mix(1.0, target, phase_b), 0.025 + 0.015 * downbeat_b) * smoothstep(0.05, 0.35, phase_b);
+	float incoming = max(incoming_a, incoming_b);
+	float next_downbeat = phase_a > phase_b ? downbeat_a : downbeat_b;
 	float pips = 0.0;
 	for (int i = 0; i < 3; i++) {
 		float angle = 1.5708 + float(i) * 2.0944;
@@ -44,3 +43,4 @@ void fragment() {
 	ALBEDO = color;
 	ALPHA = clamp(alpha, 0.0, 1.0);
 }
+

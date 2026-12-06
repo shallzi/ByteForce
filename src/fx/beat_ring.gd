@@ -1,6 +1,5 @@
 class_name BeatRing
 extends MeshInstance3D
-## Ground ring under the Nutcracker that keeps time with the waltz (see Waltz).
 
 const SHADER: Shader = preload("res://src/visual/shaders/beat_ring.gdshader")
 const SIZE := 3.4
@@ -23,15 +22,15 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
-	# Stays flat on the ground whatever the body does.
 	global_basis = Basis.IDENTITY
 	_pulse = maxf(_pulse - delta * 4.0, 0.0)
 	_flash = maxf(_flash - delta * 3.0, 0.0)
-	_material.set_shader_parameter(&"phase", Waltz.phase())
-	_material.set_shader_parameter(&"next_downbeat", 1.0 if Waltz.next_is_downbeat() else 0.0)
+	_material.set_shader_parameter(&"phase_a", Waltz.ring_phase(0))
+	_material.set_shader_parameter(&"phase_b", Waltz.ring_phase(1))
+	_material.set_shader_parameter(&"downbeat_a", 1.0 if Waltz.ring_lands_on_downbeat(0) else 0.0)
+	_material.set_shader_parameter(&"downbeat_b", 1.0 if Waltz.ring_lands_on_downbeat(1) else 0.0)
 	_material.set_shader_parameter(&"pulse", _pulse)
-	_material.set_shader_parameter(&"streak", float(Waltz.streak))
-	_material.set_shader_parameter(&"charged", 1.0 if Waltz.charged else 0.0)
+	_material.set_shader_parameter(&"streak", float(mini(Waltz.streak, 3)))
 	_material.set_shader_parameter(&"flash", _flash)
 
 
@@ -42,3 +41,4 @@ func _on_beat(_index: int, downbeat: bool) -> void:
 func _on_judged(on_beat: bool, _streak: int) -> void:
 	if on_beat:
 		_flash = 1.0
+

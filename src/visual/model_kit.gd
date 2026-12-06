@@ -1,22 +1,15 @@
 class_name ModelKit
-## "Modelling in code": smooth stylized meshes from a few numbers.
-##
-##   lathe()     a turned shape (body, hat, boot, pillar) from a side profile
-##   ellipsoid() a smooth egg / sphere / pillow
-##   tube()      a tapered tube along a curve (arm, tail, plume, rail)
-##   extrude()   a flat outline with thickness (blade, crown tooth, banner)
-##   arc_band()  a flat ring segment (saber slash, track)
-##
-## Every builder takes a cache key: the mesh is made once and shared by all
-## instances (ten mice cost one set of meshes). Normals are smooth, which
-## suits the toon shader and its outline. Triangles are oriented from the
-## intended outward normal, so no builder has to think about winding.
 
 static var _meshes := {}
 static var _materials := {}
+static var _paint_keys := {}
+static var _painted := {}
+static var _skin_paint: StandardMaterial3D
+static var _plain: StandardMaterial3D
+const PAINT_FREE := [&"albedo_color", &"roughness", &"metallic", &"emission_enabled", &"emission",
+	&"resource_name", &"resource_local_to_scene", &"resource_path", &"resource_scene_unique_id", &"script"]
 
 
-## Shared plain material; ArtStyle turns it into the toon look at runtime.
 static func paint(color: Color, gloss := false, emission := Color.BLACK) -> StandardMaterial3D:
 	var key := "%s|%s|%s" % [color.to_html(), gloss, emission.to_html()]
 	if _materials.has(key):
@@ -32,7 +25,6 @@ static func paint(color: Color, gloss := false, emission := Color.BLACK) -> Stan
 	return material
 
 
-## A MeshInstance3D child with the given mesh and material, placed at `at`.
 static func part(parent: Node3D, mesh: Mesh, material: Material, at := Vector3.ZERO,
 		rotation_degrees := Vector3.ZERO, scale := Vector3.ONE) -> MeshInstance3D:
 	var instance := MeshInstance3D.new()
@@ -45,13 +37,57 @@ static func part(parent: Node3D, mesh: Mesh, material: Material, at := Vector3.Z
 	return instance
 
 
-## An empty joint to hang parts on and rotate in animations.
 static func joint(parent: Node3D, joint_name: String, at := Vector3.ZERO) -> Node3D:
 	var node := Node3D.new()
 	node.name = joint_name
 	node.position = at
 	parent.add_child(node)
 	return node
+
+
+static func paint_key(material: Material) -> String:
+	if _paint_keys.has(material):
+		return _paint_keys[material]
+	var key := ""
+	var base := material as StandardMaterial3D
+	if base and base.albedo_color.a >= 1.0:
+		if _plain == null:
+			_plain = StandardMaterial3D.new()
+		var emission := base.emission if base.emission_enabled else Color.BLACK
+		key = "paint|%s|%s|%s" % [snappedf(base.roughness, 0.01), snappedf(base.metallic, 0.01), emission.to_html()]
+		for property in base.get_property_list():
+			if property.usage & PROPERTY_USAGE_STORAGE == 0 or PAINT_FREE.has(property.name):
+				continue
+			if base.get(property.name) != _plain.get(property.name):
+				key = ""
+				break
+	_paint_keys[material] = key
+	return key
+
+
+static func painted(like: StandardMaterial3D) -> StandardMaterial3D:
+	var key := paint_key(like)
+	if not _painted.has(key):
+		var material := like.duplicate() as StandardMaterial3D
+		material.albedo_color = Color.WHITE
+		material.vertex_color_use_as_albedo = true
+		material.vertex_color_is_srgb = false
+		_painted[key] = material
+	return _painted[key]
+
+
+static func skin_paint() -> StandardMaterial3D:
+	if _skin_paint == null:
+		_skin_paint = painted(paint(Color.WHITE))
+		_skin_paint = _skin_paint.duplicate()
+		_skin_paint.set_meta(&"vertex_look", true)
+	return _skin_paint
+
+
+static func look_of(material: StandardMaterial3D) -> Vector4:
+	var gloss := 0.8 if material.metallic > 0.3 or material.roughness < 0.3 else 0.0
+	var glow := material.emission * material.emission_energy_multiplier if material.emission_enabled else Color.BLACK
+	return Vector4(gloss, glow.r, glow.g, glow.b)
 
 
 static func cached(key: String) -> ArrayMesh:
@@ -63,15 +99,12 @@ static func store(key: String, mesh: ArrayMesh) -> ArrayMesh:
 	return mesh
 
 
-## Bakes many parts into one mesh, one surface per material: a whole prop
-## (a fir, a lamp, a fence) is one node and a few draw calls, not dozens.
-##
-##   var sketch := ModelKit.Sketch.new()
-##   sketch.add(ModelKit.lathe(...), ModelKit.paint(GREEN), Vector3(0, 1, 0))
-##   ModelKit.part(self, sketch.build("fir_2"), null)
 class Sketch:
-	var _groups := {}  # Material -> [positions, normals, uvs, indices]
-	var _order: Array[Material] = []
+	var bone := -1
+	var vertex_data := Vector4.ZERO
+	var _groups := {}
+	var _surface_materials := {}
+	var _order: Array = []
 
 	func add(mesh: Mesh, material: Material, at := Vector3.ZERO, rotation_degrees := Vector3.ZERO,
 			scale := Vector3.ONE) -> void:
@@ -79,10 +112,25 @@ class Sketch:
 		add_transformed(mesh, material, Transform3D(basis, at))
 
 	func add_transformed(mesh: Mesh, material: Material, xform: Transform3D) -> void:
-		if not _groups.has(material):
-			_groups[material] = [PackedVector3Array(), PackedVector3Array(), PackedVector2Array(), PackedInt32Array()]
-			_order.append(material)
-		var group: Array = _groups[material]
+		var key: Variant = material
+		var tint := Color.WHITE
+		var data := vertex_data
+		var paint := ModelKit.paint_key(material) if material else ""
+		if not paint.is_empty():
+			key = paint
+			tint = (material as StandardMaterial3D).albedo_color
+			if bone >= 0:
+				key = "skin"
+				data = ModelKit.look_of(material)
+		if not _groups.has(key):
+			_groups[key] = [PackedVector3Array(), PackedVector3Array(), PackedVector2Array(), PackedInt32Array(), PackedColorArray(),
+					PackedInt32Array(), PackedFloat32Array(), PackedFloat32Array(), PackedFloat32Array(), PackedFloat32Array()]
+			if key is String and key == "skin":
+				_surface_materials[key] = ModelKit.skin_paint()
+			else:
+				_surface_materials[key] = ModelKit.painted(material) if not paint.is_empty() else material
+			_order.append(key)
+		var group: Array = _groups[key]
 		var normal_basis := xform.basis.inverse().transposed()
 		var mirrored := xform.basis.determinant() < 0.0
 		for surface in mesh.get_surface_count():
@@ -93,9 +141,23 @@ class Sketch:
 			var indices = arrays[Mesh.ARRAY_INDEX]
 			var base: int = group[0].size()
 			for i in positions.size():
-				group[0].append(xform * positions[i])
-				group[1].append((normal_basis * normals[i]).normalized())
+				var position := xform * positions[i]
+				var normal := (normal_basis * normals[i]).normalized()
+				group[0].append(position)
+				group[1].append(normal)
 				group[2].append(uvs[i] if uvs != null else Vector2.ZERO)
+				if bone >= 0:
+					group[5].append_array([bone, 0, 0, 0])
+					group[6].append_array([1.0, 0.0, 0.0, 0.0])
+					group[7].append_array([position.x, position.y, position.z])
+					group[8].append_array([normal.x, normal.y, normal.z])
+					group[9].append_array([data.x, data.y, data.z, data.w])
+			var colors = arrays[Mesh.ARRAY_COLOR]
+			if colors != null and paint.is_empty():
+				group[4].append_array(colors)
+			else:
+				for i in positions.size():
+					group[4].append(tint)
 			if indices == null:
 				indices = PackedInt32Array(range(positions.size()))
 			for t in range(0, indices.size(), 3):
@@ -104,28 +166,32 @@ class Sketch:
 				else:
 					group[3].append_array([base + indices[t], base + indices[t + 1], base + indices[t + 2]])
 
-	## Cached under `key` for the next prop of the same kind; an empty key
-	## builds a one-off mesh (a room's floor) that is not kept.
 	func build(key: String) -> ArrayMesh:
 		var mesh := ArrayMesh.new()
-		for material in _order:
-			var group: Array = _groups[material]
+		for group_key: Variant in _order:
+			var group: Array = _groups[group_key]
 			var arrays := []
 			arrays.resize(Mesh.ARRAY_MAX)
 			arrays[Mesh.ARRAY_VERTEX] = group[0]
 			arrays[Mesh.ARRAY_NORMAL] = group[1]
 			arrays[Mesh.ARRAY_TEX_UV] = group[2]
 			arrays[Mesh.ARRAY_INDEX] = group[3]
-			mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
-			mesh.surface_set_material(mesh.get_surface_count() - 1, material)
+			arrays[Mesh.ARRAY_COLOR] = group[4]
+			var flags := 0
+			if not group[5].is_empty():
+				arrays[Mesh.ARRAY_BONES] = group[5]
+				arrays[Mesh.ARRAY_WEIGHTS] = group[6]
+				arrays[Mesh.ARRAY_CUSTOM0] = group[7]
+				arrays[Mesh.ARRAY_CUSTOM1] = group[8]
+				arrays[Mesh.ARRAY_CUSTOM2] = group[9]
+				flags = (Mesh.ARRAY_CUSTOM_RGB_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT) \
+						| (Mesh.ARRAY_CUSTOM_RGB_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM1_SHIFT) \
+						| (Mesh.ARRAY_CUSTOM_RGBA_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM2_SHIFT)
+			mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays, [], {}, flags)
+			mesh.surface_set_material(mesh.get_surface_count() - 1, _surface_materials[group_key])
 		return mesh if key.is_empty() else ModelKit.store(key, mesh)
 
 
-# --- Builders -----------------------------------------------------------------
-
-## Surface of revolution around +Y. `profile` holds (radius, height) points
-## from bottom to top; a radius of 0 closes that end. `squash` scales the
-## cross-section (x, z), e.g. (1, 0.7) for a chest that is wider than deep.
 static func lathe(key: String, profile: PackedVector2Array, segments := 16, squash := Vector2.ONE) -> ArrayMesh:
 	if _meshes.has(key):
 		return _meshes[key]
@@ -136,7 +202,7 @@ static func lathe(key: String, profile: PackedVector2Array, segments := 16, squa
 		var previous := profile[maxi(i - 1, 0)]
 		var next := profile[mini(i + 1, count - 1)]
 		var tangent := (next - previous).normalized()
-		var normal_2d := Vector2(tangent.y, -tangent.x)  # Outward in (radius, height).
+		var normal_2d := Vector2(tangent.y, -tangent.x)
 		var ring := PackedInt32Array()
 		for j in segments + 1:
 			var angle := TAU * j / segments
@@ -157,7 +223,6 @@ static func lathe(key: String, profile: PackedVector2Array, segments := 16, squa
 	return _meshes[key]
 
 
-## Smooth ellipsoid centred on the origin.
 static func ellipsoid(key: String, radii: Vector3, segments := 14, rings := 9) -> ArrayMesh:
 	if _meshes.has(key):
 		return _meshes[key]
@@ -168,8 +233,6 @@ static func ellipsoid(key: String, radii: Vector3, segments := 14, rings := 9) -
 	return lathe(key, profile, segments, Vector2(1.0, radii.z / radii.x))
 
 
-## Tapered tube through `points` (radius per point). Ends with radius 0 come
-## to a point; others get flat caps.
 static func tube(key: String, points: PackedVector3Array, radii: PackedFloat32Array, segments := 8) -> ArrayMesh:
 	if _meshes.has(key):
 		return _meshes[key]
@@ -178,7 +241,6 @@ static func tube(key: String, points: PackedVector3Array, radii: PackedFloat32Ar
 	var tangents: Array[Vector3] = []
 	for i in count:
 		tangents.append((points[mini(i + 1, count - 1)] - points[maxi(i - 1, 0)]).normalized())
-	# Parallel transport keeps the rings from twisting along the curve.
 	var side := tangents[0].cross(Vector3.UP if absf(tangents[0].y) < 0.9 else Vector3.RIGHT).normalized()
 	var rings: Array[PackedInt32Array] = []
 	for i in count:
@@ -206,7 +268,6 @@ static func tube(key: String, points: PackedVector3Array, radii: PackedFloat32Ar
 	return _meshes[key]
 
 
-## A flat outline (in the XY plane) given `depth` along Z, with soft side normals.
 static func extrude(key: String, outline: PackedVector2Array, depth: float) -> ArrayMesh:
 	if _meshes.has(key):
 		return _meshes[key]
@@ -239,9 +300,6 @@ static func extrude(key: String, outline: PackedVector2Array, depth: float) -> A
 	return _meshes[key]
 
 
-## Flat ring segment on the XZ plane facing up, from angle 0 to `angle`
-## (radians, counter-clockwise seen from above, starting at -Z). UV.x runs
-## along the arc (0..1), UV.y across it (inner 0, outer 1).
 static func arc_band(key: String, inner: float, outer: float, angle: float, segments := 24) -> ArrayMesh:
 	if _meshes.has(key):
 		return _meshes[key]
@@ -261,7 +319,6 @@ static func arc_band(key: String, inner: float, outer: float, angle: float, segm
 	return _meshes[key]
 
 
-## Builds index arrays; every triangle is turned to face its intended normal.
 class _Builder:
 	var _positions := PackedVector3Array()
 	var _normals := PackedVector3Array()
@@ -277,8 +334,6 @@ class _Builder:
 	func position(index: int) -> Vector3:
 		return _positions[index]
 
-	## Godot treats clockwise triangles as front faces: with the right-hand
-	## rule their normal points into the surface, so flip if it points out.
 	func triangle(a: int, b: int, c: int, outward := Vector3.ZERO) -> void:
 		var pa := _positions[a]
 		var geometric := (_positions[b] - pa).cross(_positions[c] - pa)
@@ -315,3 +370,4 @@ class _Builder:
 		var mesh := ArrayMesh.new()
 		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
 		return mesh
+

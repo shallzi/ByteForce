@@ -20,16 +20,23 @@ script = ExtResource("1_enemy")
 max_health = 8
 move_speed = 3.2
 acceleration = 18.0
+attack_damage = 22
 weight = 2.5
 attack_range = 1.6
 windup_time = 0.7
 strike_lunge = 5.0
 attack_cooldown = 1.6
+attacks = PackedStringArray("smash", "ground_slam", "hammer_leap", "shield_charge")
+classic_attack = false
+hover_distance = 3.8
 knockdown_speed = 11.0
 slips_on_ice = true
+super_armor = true
 mountable_when_staggered = true
 down_time = 1.6
 lying_height = 0.45
+poise = 7.0
+revenge_attack = &"stomp"
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.75, 0)

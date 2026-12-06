@@ -127,7 +127,7 @@ columns = 2
 
 [node name="ScoreCaption" type="Label" parent="Root/Panel/Content/Stats"]
 layout_mode = 2
-text = "RESULTS_SCORE"
+text = "RESULTS_RECORD_STYLE"
 label_settings = SubResource("Text_body")
 
 [node name="Score" type="Label" parent="Root/Panel/Content/Stats"]
@@ -140,7 +140,7 @@ horizontal_alignment = 2
 
 [node name="BestCaption" type="Label" parent="Root/Panel/Content/Stats"]
 layout_mode = 2
-text = "RESULTS_BEST"
+text = "RESULTS_BEST_TIME"
 label_settings = SubResource("Text_body")
 
 [node name="Best" type="Label" parent="Root/Panel/Content/Stats"]
