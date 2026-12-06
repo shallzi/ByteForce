@@ -67,9 +67,18 @@ func _ready() -> void:
 	bindings = DEFAULT_BINDINGS.duplicate(true)
 	_load()
 	_apply_input()
+	_add_pad_accept()
 	_apply_audio()
 	_apply_graphics()
 	get_tree().scene_changed.connect(_on_scene_changed)
+
+
+func _add_pad_accept() -> void:
+	var accept := InputEventJoypadButton.new()
+	accept.button_index = JOY_BUTTON_A
+	accept.device = -1
+	if not InputMap.action_has_event(&"ui_accept", accept):
+		InputMap.action_add_event(&"ui_accept", accept)
 
 
 func _on_scene_changed() -> void:
